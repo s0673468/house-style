@@ -567,6 +567,37 @@ void main() {
     },
   );
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('text field label sits above the outline at ${scale}x text', (
+      tester,
+    ) async {
+      _view(tester, 320);
+      await tester.pumpWidget(
+        _app(
+          scale: scale,
+          home: const Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(HsLayout.pageMargin),
+              child: HouseTextField(
+                label: 'Entry name',
+                errorText: 'Name is required',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(find.text('Entry name'));
+      final field = tester.getRect(find.byType(InputDecorator));
+      expect(label.bottom, lessThanOrEqualTo(field.top));
+      expect(
+        tester.getSemantics(find.byType(TextField)),
+        containsSemantics(label: 'Entry name'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('renders the 412 dp kit sheet', (tester) async {
     _view(tester, 412, height: 1512);
     final boundary = GlobalKey();
@@ -682,9 +713,7 @@ void main() {
                 const SizedBox(height: HsSpace.betweenSections),
                 HousePushedHeader(title: 'Entry details', onBack: () {}),
                 const SizedBox(height: HsSpace.titleToContent),
-                const TextField(
-                  decoration: InputDecoration(labelText: 'Entry name'),
-                ),
+                const HouseTextField(label: 'Entry name'),
                 const SizedBox(height: HsSpace.titleToContent),
                 Wrap(
                   spacing: HsSpace.relatedLines,

@@ -1,5 +1,6 @@
 export 'src/app_scroll_behavior.dart';
 export 'src/auth.dart';
+export 'src/fields.dart';
 export 'src/format.dart';
 export 'src/headers.dart';
 export 'src/house_motion.dart';
