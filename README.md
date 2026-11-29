@@ -6,6 +6,11 @@ built from them.
 
 - [`STYLE.md`](STYLE.md): what the style is and how to use it.
 - [`tokens.json`](tokens.json): the values. Change them here first.
+- [`tokens.schema.json`](tokens.schema.json) validates the values file.
+- [`tool/generate.dart`](tool/generate.dart) generates the Dart and CSS mirrors.
+- [`css/tokens.css`](css/tokens.css) contains web custom properties.
+- [`flutter/`](flutter/) contains the Flutter package, bundled fonts and tests.
+  See [package setup](flutter/README.md) for use in an app.
 
 Apps depend on this repository pinned to a commit.
 
