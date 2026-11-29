@@ -1,0 +1,106 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:house_style/house_style.dart';
+import 'package:json_schema/json_schema.dart';
+
+void main() {
+  final root = Directory.current.parent;
+
+  test('tokens conform to their JSON Schema', () {
+    final schema = JsonSchema.create(
+      jsonDecode(File('${root.path}/tokens.schema.json').readAsStringSync()),
+    );
+    final tokens =
+        jsonDecode(File('${root.path}/tokens.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final result = schema.validate(tokens);
+    expect(result.isValid, isTrue, reason: '${result.errors}');
+
+    final color = tokens['color'] as Map<String, dynamic>;
+    expect(
+      schema.validate({
+        ...tokens,
+        'color': {...color}..remove('canvas'),
+      }).isValid,
+      isFalse,
+    );
+    expect(
+      schema.validate({
+        ...tokens,
+        'color': {...color, 'canvas': 'blue'},
+      }).isValid,
+      isFalse,
+    );
+  });
+
+  test('Dart and CSS mirrors regenerate byte for byte', () async {
+    final scratch = await Directory.systemTemp.createTemp('house-style-drift-');
+    addTearDown(() => scratch.delete(recursive: true));
+    await Directory('${scratch.path}/tool').create();
+    for (final path in ['tool/generate.dart', 'tokens.json']) {
+      await File('${root.path}/$path').copy('${scratch.path}/$path');
+    }
+    final result = await Process.run(
+      Platform.resolvedExecutable.endsWith('dart')
+          ? Platform.resolvedExecutable
+          : 'dart',
+      ['run', 'tool/generate.dart'],
+      workingDirectory: scratch.path,
+    );
+    expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+    for (final path in ['flutter/lib/src/tokens.g.dart', 'css/tokens.css']) {
+      expect(
+        File('${scratch.path}/$path').readAsBytesSync(),
+        orderedEquals(File('${root.path}/$path').readAsBytesSync()),
+        reason: '$path changed. Run dart run tool/generate.dart.',
+      );
+    }
+  });
+
+  test(
+    'every text and status token meets the contrast floor on all surfaces',
+    () {
+      const text = {
+        'textPrimary': HsColors.textPrimary,
+        'textSecondary': HsColors.textSecondary,
+        'textMuted': HsColors.textMuted,
+        'textDisabled': HsColors.textDisabled,
+        'accent': HsColors.accent,
+        'success': HsStatus.success,
+        'attention': HsStatus.attention,
+        'danger': HsStatus.danger,
+        'info': HsStatus.info,
+        'neutral': HsStatus.neutral,
+      };
+      const surfaces = {
+        'canvas': HsColors.canvas,
+        'panel': HsColors.panel,
+        'raised': HsColors.raised,
+        'accentWash': HsColors.accentWash,
+      };
+      for (final foreground in text.entries) {
+        for (final background in surfaces.entries) {
+          expect(
+            _contrast(foreground.value, background.value),
+            greaterThanOrEqualTo(HsA11y.minTextContrast),
+            reason: '${foreground.key} on ${background.key}',
+          );
+        }
+      }
+      expect(
+        _contrast(HsColors.onAccent, HsColors.accent),
+        greaterThanOrEqualTo(HsA11y.minTextContrast),
+      );
+    },
+  );
+}
+
+double _contrast(Color first, Color second) {
+  final a = first.computeLuminance();
+  final b = second.computeLuminance();
+  return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+}

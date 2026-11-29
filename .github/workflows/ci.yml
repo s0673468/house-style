@@ -1,0 +1,38 @@
+name: Flutter kit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Flutter ${{ matrix.flutter }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter: ['3.44.2', '3.47.1']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ matrix.flutter }}
+          channel: stable
+      - run: flutter pub get
+        working-directory: flutter
+      - if: matrix.flutter == '3.44.2'
+        run: dart format --output=none --set-exit-if-changed tool flutter/lib flutter/test
+      - run: dart run tool/generate.dart --check
+      - run: flutter analyze
+        working-directory: flutter
+      - run: flutter test --reporter expanded
+        working-directory: flutter

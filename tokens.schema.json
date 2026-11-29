@@ -1,0 +1,565 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "House style tokens",
+  "type": "object",
+  "required": [
+    "$schema",
+    "name",
+    "version",
+    "description",
+    "color",
+    "status",
+    "chart",
+    "score",
+    "typeface",
+    "type",
+    "space",
+    "layout",
+    "radius",
+    "stroke",
+    "elevation",
+    "bar",
+    "rail",
+    "header",
+    "selected",
+    "unselected",
+    "motion",
+    "format",
+    "launcherIcon",
+    "accessibility",
+    "switch",
+    "slider",
+    "field",
+    "progress"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "version": {"type": "integer", "minimum": 0},
+    "description": {"type": "string", "minLength": 1},
+    "color": {
+      "type": "object",
+      "required": [
+        "canvas",
+        "panel",
+        "raised",
+        "rule",
+        "controlOutline",
+        "textPrimary",
+        "textSecondary",
+        "textMuted",
+        "textDisabled",
+        "accent",
+        "onAccent",
+        "accentWash",
+        "focus",
+        "scrim"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canvas": {"$ref": "#/definitions/hexColor"},
+        "panel": {"$ref": "#/definitions/hexColor"},
+        "raised": {"$ref": "#/definitions/hexColor"},
+        "rule": {"$ref": "#/definitions/hexColor"},
+        "controlOutline": {"$ref": "#/definitions/hexColor"},
+        "textPrimary": {"$ref": "#/definitions/hexColor"},
+        "textSecondary": {"$ref": "#/definitions/hexColor"},
+        "textMuted": {"$ref": "#/definitions/hexColor"},
+        "textDisabled": {"$ref": "#/definitions/hexColor"},
+        "accent": {"$ref": "#/definitions/hexColor"},
+        "onAccent": {"$ref": "#/definitions/hexColor"},
+        "accentWash": {"$ref": "#/definitions/hexColor"},
+        "focus": {"$ref": "#/definitions/hexColor"},
+        "scrim": {
+          "type": "object",
+          "required": ["color", "opacity"],
+          "additionalProperties": false,
+          "properties": {
+            "color": {"$ref": "#/definitions/hexColor"},
+            "opacity": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": ["success", "attention", "danger", "info", "neutral"],
+      "additionalProperties": false,
+      "properties": {
+        "success": {"$ref": "#/definitions/hexColor"},
+        "attention": {"$ref": "#/definitions/hexColor"},
+        "danger": {"$ref": "#/definitions/hexColor"},
+        "info": {"$ref": "#/definitions/hexColor"},
+        "neutral": {"$ref": "#/definitions/hexColor"}
+      }
+    },
+    "chart": {
+      "type": "object",
+      "required": ["series", "reference", "gridline", "missing", "gridlinesMax", "lineWidth", "barShape", "areaFill"],
+      "additionalProperties": false,
+      "properties": {
+        "series": {"type": "array", "items": {"$ref": "#/definitions/hexColor"}, "minItems": 1, "maxItems": 3},
+        "reference": {"$ref": "#/definitions/hexColor"},
+        "gridline": {"$ref": "#/definitions/hexColor"},
+        "missing": {
+          "type": "object",
+          "required": ["fill", "outline"],
+          "additionalProperties": false,
+          "properties": {
+            "fill": {"$ref": "#/definitions/colorReference"},
+            "outline": {"$ref": "#/definitions/colorReference"}
+          }
+        },
+        "gridlinesMax": {"type": "integer", "minimum": 0},
+        "lineWidth": {"type": "number", "minimum": 0},
+        "barShape": {"type": "string", "minLength": 1},
+        "areaFill": {"type": "boolean"}
+      }
+    },
+    "score": {
+      "type": "object",
+      "required": ["good", "fair", "poor", "missing", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "good": {"$ref": "#/definitions/hexColor"},
+        "fair": {"$ref": "#/definitions/hexColor"},
+        "poor": {"$ref": "#/definitions/hexColor"},
+        "missing": {
+          "type": "object",
+          "required": ["fill", "outline"],
+          "additionalProperties": false,
+          "properties": {
+            "fill": {"$ref": "#/definitions/colorReference"},
+            "outline": {"$ref": "#/definitions/colorReference"}
+          }
+        },
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "typeface": {
+      "type": "object",
+      "required": ["family", "weights", "letterSpacing", "numerals", "files", "licence"],
+      "additionalProperties": false,
+      "properties": {
+        "family": {"type": "string", "minLength": 1},
+        "weights": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 1, "uniqueItems": true},
+        "letterSpacing": {"type": "number", "minimum": 0},
+        "numerals": {"type": "string", "minLength": 1},
+        "files": {
+          "type": "object",
+          "required": ["400", "500", "600"],
+          "additionalProperties": false,
+          "properties": {
+            "400": {"type": "string", "minLength": 1},
+            "500": {"type": "string", "minLength": 1},
+            "600": {"type": "string", "minLength": 1}
+          }
+        },
+        "licence": {"type": "string", "minLength": 1}
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": [
+        "display",
+        "numeral",
+        "pageTitle",
+        "pushedTitle",
+        "section",
+        "body",
+        "label",
+        "supporting",
+        "caption",
+        "reading"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "display": {"$ref": "#/definitions/textStyle"},
+        "numeral": {"$ref": "#/definitions/textStyle"},
+        "pageTitle": {"$ref": "#/definitions/textStyle"},
+        "pushedTitle": {"$ref": "#/definitions/textStyle"},
+        "section": {"$ref": "#/definitions/textStyle"},
+        "body": {"$ref": "#/definitions/textStyle"},
+        "label": {"$ref": "#/definitions/textStyle"},
+        "supporting": {"$ref": "#/definitions/textStyle"},
+        "caption": {"$ref": "#/definitions/textStyle"},
+        "reading": {"$ref": "#/definitions/textStyle"}
+      }
+    },
+    "space": {
+      "type": "object",
+      "required": ["grid", "steps", "relatedLines", "titleToContent", "betweenSections", "betweenTiles", "panelPadding"],
+      "additionalProperties": false,
+      "properties": {
+        "grid": {"type": "number", "minimum": 0},
+        "steps": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 1, "uniqueItems": true},
+        "relatedLines": {"type": "number", "minimum": 0},
+        "titleToContent": {"type": "number", "minimum": 0},
+        "betweenSections": {"type": "number", "minimum": 0},
+        "betweenTiles": {"type": "number", "minimum": 0},
+        "panelPadding": {"type": "number", "minimum": 0}
+      }
+    },
+    "layout": {
+      "type": "object",
+      "required": ["pageMargin", "pageMarginWide", "wideFrom", "railFrom", "rowMinHeight", "touchTarget"],
+      "additionalProperties": false,
+      "properties": {
+        "pageMargin": {"type": "number", "minimum": 0},
+        "pageMarginWide": {"type": "number", "minimum": 0},
+        "wideFrom": {"type": "number", "minimum": 0},
+        "railFrom": {"type": "number", "minimum": 0},
+        "rowMinHeight": {"type": "number", "minimum": 0},
+        "touchTarget": {"type": "number", "minimum": 0}
+      }
+    },
+    "radius": {
+      "type": "object",
+      "required": ["panel", "sheet", "control", "chip", "full"],
+      "additionalProperties": false,
+      "properties": {
+        "panel": {"type": "number", "minimum": 0},
+        "sheet": {"type": "number", "minimum": 0},
+        "control": {"type": "number", "minimum": 0},
+        "chip": {"type": "number", "minimum": 0},
+        "full": {"type": "number", "minimum": 0}
+      }
+    },
+    "stroke": {
+      "type": "object",
+      "required": ["rule", "outline", "selectedOutline", "focus", "focusOffset"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": {"type": "number", "minimum": 0},
+        "outline": {"type": "number", "minimum": 0},
+        "selectedOutline": {"type": "number", "minimum": 0},
+        "focus": {"type": "number", "minimum": 0},
+        "focusOffset": {"type": "number", "minimum": 0}
+      }
+    },
+    "elevation": {"type": "number", "minimum": 0},
+    "bar": {
+      "type": "object",
+      "required": [
+        "height",
+        "background",
+        "topRule",
+        "pillWidth",
+        "pillHeight",
+        "pillColor",
+        "selectedIcon",
+        "selectedLabel",
+        "unselectedIcon",
+        "unselectedLabel",
+        "labelStyle",
+        "labelWeight",
+        "labelsAlwaysShown"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "height": {"type": "number", "minimum": 0},
+        "background": {"$ref": "#/definitions/colorReference"},
+        "topRule": {"$ref": "#/definitions/colorReference"},
+        "pillWidth": {"type": "number", "minimum": 0},
+        "pillHeight": {"type": "number", "minimum": 0},
+        "pillColor": {"$ref": "#/definitions/colorReference"},
+        "selectedIcon": {"$ref": "#/definitions/colorReference"},
+        "selectedLabel": {"$ref": "#/definitions/colorReference"},
+        "unselectedIcon": {"$ref": "#/definitions/colorReference"},
+        "unselectedLabel": {"$ref": "#/definitions/colorReference"},
+        "labelStyle": {"$ref": "#/definitions/textStyleReference"},
+        "labelWeight": {"type": "integer", "minimum": 0},
+        "labelsAlwaysShown": {"type": "boolean"}
+      }
+    },
+    "rail": {
+      "type": "object",
+      "required": ["background", "sideRule", "pill", "titleStyle", "settingsAtBottom", "width"],
+      "additionalProperties": false,
+      "properties": {
+        "background": {"$ref": "#/definitions/colorReference"},
+        "sideRule": {"$ref": "#/definitions/colorReference"},
+        "pill": {"type": "string", "minLength": 1},
+        "titleStyle": {"$ref": "#/definitions/textStyleReference"},
+        "settingsAtBottom": {"type": "boolean"},
+        "width": {"type": "number", "minimum": 0}
+      }
+    },
+    "header": {
+      "type": "object",
+      "required": ["titleStyle", "contextStyle", "maxIconActions", "iconSize", "iconColor", "scrollsWithPage", "fill"],
+      "additionalProperties": false,
+      "properties": {
+        "titleStyle": {"$ref": "#/definitions/textStyleReference"},
+        "contextStyle": {"$ref": "#/definitions/textStyleReference"},
+        "maxIconActions": {"type": "integer", "minimum": 0},
+        "iconSize": {"type": "number", "minimum": 0},
+        "iconColor": {"$ref": "#/definitions/colorReference"},
+        "scrollsWithPage": {"type": "boolean"},
+        "fill": {"$ref": "#/definitions/colorReference"}
+      }
+    },
+    "selected": {
+      "type": "object",
+      "required": ["fill", "outline", "outlineWidth", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "fill": {"$ref": "#/definitions/colorReference"},
+        "outline": {"$ref": "#/definitions/colorReference"},
+        "outlineWidth": {"type": "number", "minimum": 0},
+        "label": {"$ref": "#/definitions/colorReference"}
+      }
+    },
+    "unselected": {
+      "type": "object",
+      "required": ["fill", "outline", "outlineWidth", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "fill": {"$ref": "#/definitions/colorReference"},
+        "outline": {"$ref": "#/definitions/colorReference"},
+        "outlineWidth": {"type": "number", "minimum": 0},
+        "label": {"$ref": "#/definitions/colorReference"}
+      }
+    },
+    "motion": {
+      "type": "object",
+      "required": ["fast", "base", "slow", "page", "curves", "reducedMotion"],
+      "additionalProperties": false,
+      "properties": {
+        "fast": {"type": "integer", "minimum": 0},
+        "base": {"type": "integer", "minimum": 0},
+        "slow": {"type": "integer", "minimum": 0},
+        "page": {"type": "integer", "minimum": 0},
+        "curves": {
+          "type": "object",
+          "required": ["standard", "decelerate", "accelerate"],
+          "additionalProperties": false,
+          "properties": {
+            "standard": {
+              "type": "array",
+              "items": {"type": "number", "minimum": 0, "maximum": 1},
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "decelerate": {
+              "type": "array",
+              "items": {"type": "number", "minimum": 0, "maximum": 1},
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "accelerate": {
+              "type": "array",
+              "items": {"type": "number", "minimum": 0, "maximum": 1},
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        "reducedMotion": {"type": "string", "minLength": 1}
+      }
+    },
+    "format": {
+      "type": "object",
+      "required": [
+        "dateWithWeekday",
+        "date",
+        "dateOtherYear",
+        "time",
+        "relative",
+        "rangeSeparator",
+        "rangeSeparatorSpaced",
+        "duration",
+        "groupingFrom",
+        "factSeparator",
+        "missing",
+        "examples"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dateWithWeekday": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "minLength": 1},
+        "dateOtherYear": {"type": "string", "minLength": 1},
+        "time": {"type": "string", "minLength": 1},
+        "relative": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 3, "maxItems": 3},
+        "rangeSeparator": {"type": "string", "minLength": 1},
+        "rangeSeparatorSpaced": {"type": "string", "minLength": 1},
+        "duration": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 4, "maxItems": 4},
+        "groupingFrom": {"type": "integer", "minimum": 0},
+        "factSeparator": {"type": "string", "minLength": 1},
+        "missing": {"type": "string", "minLength": 1},
+        "examples": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}}
+      }
+    },
+    "launcherIcon": {
+      "type": "object",
+      "required": [
+        "background",
+        "glyphColor",
+        "glyphFont",
+        "glyph",
+        "capHeightDp",
+        "canvasDp",
+        "safeZoneDp",
+        "monochrome",
+        "decoration"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "background": {"$ref": "#/definitions/colorReference"},
+        "glyphColor": {"$ref": "#/definitions/colorReference"},
+        "glyphFont": {"type": "string", "minLength": 1},
+        "glyph": {"type": "string", "minLength": 1},
+        "capHeightDp": {"type": "number", "minimum": 0},
+        "canvasDp": {"type": "number", "minimum": 0},
+        "safeZoneDp": {"type": "number", "minimum": 0},
+        "monochrome": {"type": "string", "minLength": 1},
+        "decoration": {"$ref": "#/definitions/colorReference"}
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "required": ["minTouchTarget", "minTextContrast", "maxTextScaleWithoutClipping", "smallestTextSize"],
+      "additionalProperties": false,
+      "properties": {
+        "minTouchTarget": {"type": "number", "minimum": 0},
+        "minTextContrast": {"type": "number", "minimum": 0},
+        "maxTextScaleWithoutClipping": {"type": "number", "minimum": 0},
+        "smallestTextSize": {"type": "number", "minimum": 0}
+      }
+    },
+    "switch": {
+      "type": "object",
+      "required": ["onTrack", "onOutline", "onOutlineWidth", "onThumb", "offTrack", "offOutline", "offThumb"],
+      "additionalProperties": false,
+      "properties": {
+        "onTrack": {"$ref": "#/definitions/colorReference"},
+        "onOutline": {"$ref": "#/definitions/colorReference"},
+        "onOutlineWidth": {"type": "number", "minimum": 0},
+        "onThumb": {"$ref": "#/definitions/colorReference"},
+        "offTrack": {"$ref": "#/definitions/colorReference"},
+        "offOutline": {"$ref": "#/definitions/colorReference"},
+        "offThumb": {"$ref": "#/definitions/colorReference"}
+      }
+    },
+    "slider": {
+      "type": "object",
+      "required": ["activeWidth", "active", "inactive", "thumb"],
+      "additionalProperties": false,
+      "properties": {
+        "activeWidth": {"type": "number", "minimum": 0},
+        "active": {"$ref": "#/definitions/colorReference"},
+        "inactive": {"$ref": "#/definitions/colorReference"},
+        "thumb": {"$ref": "#/definitions/colorReference"}
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "height",
+        "radius",
+        "fill",
+        "fillInPanel",
+        "outline",
+        "focusOutline",
+        "focusOutlineWidth",
+        "error",
+        "labelStyle"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "height": {"type": "number", "minimum": 0},
+        "radius": {"enum": ["panel", "sheet", "control", "chip", "full"]},
+        "fill": {"$ref": "#/definitions/surfaceColorReference"},
+        "fillInPanel": {"$ref": "#/definitions/surfaceColorReference"},
+        "outline": {"$ref": "#/definitions/surfaceColorReference"},
+        "focusOutline": {"$ref": "#/definitions/surfaceColorReference"},
+        "focusOutlineWidth": {"type": "number", "minimum": 0},
+        "error": {"$ref": "#/definitions/surfaceColorReference"},
+        "labelStyle": {"$ref": "#/definitions/textStyleReference"}
+      }
+    },
+    "progress": {
+      "type": "object",
+      "required": ["height", "track", "fill", "statusFill"],
+      "additionalProperties": false,
+      "properties": {
+        "height": {"type": "number", "minimum": 0},
+        "track": {"$ref": "#/definitions/surfaceColorReference"},
+        "fill": {"$ref": "#/definitions/surfaceColorReference"},
+        "statusFill": {"type": "array", "items": {"$ref": "#/definitions/surfaceColorReference"}, "minItems": 1}
+      }
+    }
+  },
+  "definitions": {
+    "hexColor": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+    "textStyle": {
+      "type": "object",
+      "required": ["size", "lineHeight", "weight", "use"],
+      "additionalProperties": false,
+      "properties": {
+        "size": {"type": "number", "minimum": 12},
+        "lineHeight": {"type": "number", "minimum": 12},
+        "weight": {"enum": [400, 500, 600]},
+        "color": {"enum": ["textPrimary", "textSecondary", "textMuted", "textDisabled"]},
+        "use": {"type": "string", "minLength": 1}
+      }
+    },
+    "colorReference": {
+      "enum": [
+        "accent",
+        "accentWash",
+        "canvas",
+        "controlOutline",
+        "focus",
+        "none",
+        "onAccent",
+        "panel",
+        "raised",
+        "rule",
+        "textDisabled",
+        "textMuted",
+        "textPrimary",
+        "textSecondary"
+      ]
+    },
+    "surfaceColorReference": {
+      "enum": [
+        "accent",
+        "accentWash",
+        "canvas",
+        "controlOutline",
+        "focus",
+        "none",
+        "onAccent",
+        "panel",
+        "raised",
+        "rule",
+        "textDisabled",
+        "textMuted",
+        "textPrimary",
+        "textSecondary",
+        "status.success",
+        "status.attention",
+        "status.danger",
+        "status.info",
+        "status.neutral",
+        "chart.series[0]"
+      ]
+    },
+    "textStyleReference": {
+      "enum": [
+        "display",
+        "numeral",
+        "pageTitle",
+        "pushedTitle",
+        "section",
+        "body",
+        "label",
+        "supporting",
+        "caption",
+        "reading"
+      ]
+    }
+  }
+}
