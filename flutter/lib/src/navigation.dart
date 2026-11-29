@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'keyboard_focus_outline.dart';
@@ -152,12 +154,28 @@ class HouseRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale =
-        MediaQuery.textScalerOf(context).scale(HsBar.labelStyle.fontSize!) /
-        HsBar.labelStyle.fontSize!;
+    // The rail keeps its 80 dp width unless enlarged text needs more room for
+    // a label on one line; it then grows just enough, never wrapping mid-word.
+    final textScaler = MediaQuery.textScalerOf(context);
+    final textDirection = Directionality.of(context);
+    var widest = 0.0;
+    for (final destination in [...destinations, ?settings]) {
+      final painter = TextPainter(
+        text: TextSpan(text: destination.label, style: HsBar.labelStyle),
+        textDirection: textDirection,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    final width = math.max(
+      HsRail.width,
+      (widest + 2 * HsSpace.relatedLines).ceilToDouble(),
+    );
 
     return SizedBox(
-      width: HsRail.width * scale.clamp(1.0, 2.0),
+      width: width,
       child: DecoratedBox(
         decoration: const BoxDecoration(
           color: HsRail.background,
@@ -228,8 +246,10 @@ class _DestinationButton extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: HsBar.height),
+            // No extra vertical padding: the 72 dp minimum centres the pill and
+            // label, so a 2x label (32 dp line) still fits without growing the bar.
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: HsSpace.grid),
+              padding: EdgeInsets.zero,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,

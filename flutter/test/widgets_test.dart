@@ -91,7 +91,7 @@ void main() {
         );
         expect(
           tester.getSize(find.byType(HouseBottomBar)).height,
-          scale == 1 ? HsBar.height : greaterThanOrEqualTo(HsBar.height),
+          HsBar.height,
         );
         _target(tester, find.byTooltip('Settings'));
         _target(tester, find.byType(BackButton));
@@ -402,6 +402,39 @@ void main() {
     }
   }
 
+  testWidgets('rail keeps labels on one line at 2x text with minimal growth', (
+    tester,
+  ) async {
+    _view(tester, 600);
+    await tester.pumpWidget(
+      _app(
+        scale: 2,
+        home: HouseScaffold(
+          title: 'Journal',
+          destinations: _destinations,
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+          settings: _settings,
+          onSettings: () {},
+          body: const Text('Page'),
+        ),
+      ),
+    );
+    final railWidth = tester.getSize(find.byType(HouseRail)).width;
+    expect(railWidth, greaterThanOrEqualTo(HsRail.width));
+    // Grows only to fit the widest label plus 8 dp each side.
+    expect(railWidth, lessThanOrEqualTo(HsRail.width * 1.5));
+    final oneLine = HsBar.labelStyle.height! * HsBar.labelStyle.fontSize! * 2;
+    for (final label in ['Today', 'Entries', 'Trends', 'Settings']) {
+      expect(
+        tester.getSize(find.text(label)).height,
+        lessThanOrEqualTo(oneLine + 0.5),
+        reason: '$label wrapped',
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('rail, Settings, and page margins switch at the token widths', (
     tester,
   ) async {
@@ -567,35 +600,40 @@ void main() {
     },
   );
 
-  for (final scale in [1.0, 2.0]) {
-    testWidgets('text field label sits above the outline at ${scale}x text', (
-      tester,
-    ) async {
-      _view(tester, 320);
-      await tester.pumpWidget(
-        _app(
-          scale: scale,
-          home: const Scaffold(
-            body: Padding(
-              padding: EdgeInsets.all(HsLayout.pageMargin),
-              child: HouseTextField(
-                label: 'Entry name',
-                errorText: 'Name is required',
+  for (final width in [320.0, 412.0]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets(
+        'text field label sits above the outline at $width dp, ${scale}x text',
+        (tester) async {
+          _view(tester, width);
+          await tester.pumpWidget(
+            _app(
+              scale: scale,
+              home: const Scaffold(
+                body: Padding(
+                  padding: EdgeInsets.all(HsLayout.pageMargin),
+                  child: HouseTextField(
+                    label: 'Entry name',
+                    errorText: 'Name is required',
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+          );
+          await tester.pumpAndSettle();
+          final label = tester.getRect(find.text('Entry name'));
+          final field = tester.getRect(find.byType(InputDecorator));
+          expect(label.bottom, lessThanOrEqualTo(field.top));
+          expect(field.height, greaterThanOrEqualTo(HsLayout.touchTarget));
+          expect(field.width, greaterThanOrEqualTo(HsLayout.touchTarget));
+          expect(
+            tester.getSemantics(find.byType(TextField)),
+            isSemantics(label: 'Entry name'),
+          );
+          expect(tester.takeException(), isNull);
+        },
       );
-      await tester.pumpAndSettle();
-      final label = tester.getRect(find.text('Entry name'));
-      final field = tester.getRect(find.byType(InputDecorator));
-      expect(label.bottom, lessThanOrEqualTo(field.top));
-      expect(
-        tester.getSemantics(find.byType(TextField)),
-        containsSemantics(label: 'Entry name'),
-      );
-      expect(tester.takeException(), isNull);
-    });
+    }
   }
 
   testWidgets('renders the 412 dp kit sheet', (tester) async {
