@@ -21,11 +21,13 @@ class HouseDestination {
 /// Adapts navigation and page margins to the available window width.
 ///
 /// [settings] appears at the foot of the rail. On smaller windows callers can
-/// expose the same action through their first page's header.
+/// expose the same action through their first page's header. [railLeading]
+/// (for example the app name) sits at the top of the rail; the app owns it and
+/// must keep it on one line at 2x text without widening the rail.
 class HouseScaffold extends StatelessWidget {
   const HouseScaffold({
     super.key,
-    required this.title,
+    this.railLeading,
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
@@ -34,7 +36,7 @@ class HouseScaffold extends StatelessWidget {
     this.onSettings,
   });
 
-  final String title;
+  final Widget? railLeading;
   final List<HouseDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
@@ -60,7 +62,7 @@ class HouseScaffold extends StatelessWidget {
                 children: [
                   if (useRail)
                     HouseRail(
-                      title: title,
+                      leading: railLeading,
                       destinations: destinations,
                       selectedIndex: selectedIndex,
                       onDestinationSelected: onDestinationSelected,
@@ -137,7 +139,7 @@ class HouseBottomBar extends StatelessWidget {
 class HouseRail extends StatelessWidget {
   const HouseRail({
     super.key,
-    required this.title,
+    this.leading,
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
@@ -145,7 +147,7 @@ class HouseRail extends StatelessWidget {
     this.onSettings,
   });
 
-  final String title;
+  final Widget? leading;
   final List<HouseDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
@@ -191,11 +193,7 @@ class HouseRail extends StatelessWidget {
                 vertical: HsSpace.titleToContent,
                 horizontal: HsSpace.grid,
               ),
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: HsRail.titleStyle,
-              ),
+              child: leading,
             ),
             Expanded(
               child: ListView(

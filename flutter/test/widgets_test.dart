@@ -51,7 +51,7 @@ void main() {
             scale: scale,
             home: StatefulBuilder(
               builder: (context, setState) => HouseScaffold(
-                title: 'Journal',
+                railLeading: const Text('Journal'),
                 destinations: _destinations,
                 selectedIndex: selected,
                 onDestinationSelected: (index) =>
@@ -410,7 +410,6 @@ void main() {
       _app(
         scale: 2,
         home: HouseScaffold(
-          title: 'Journal',
           destinations: _destinations,
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -445,7 +444,7 @@ void main() {
       _app(
         home: StatefulBuilder(
           builder: (context, setState) => HouseScaffold(
-            title: 'Journal',
+            railLeading: const Text('Journal'),
             destinations: _destinations,
             selectedIndex: selected,
             onDestinationSelected: (index) => setState(() => selected = index),
@@ -644,7 +643,7 @@ void main() {
         key: boundary,
         child: _app(
           home: HouseScaffold(
-            title: 'Journal',
+            railLeading: const Text('Journal'),
             destinations: _destinations,
             selectedIndex: 0,
             onDestinationSelected: (_) {},
