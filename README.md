@@ -12,6 +12,8 @@ built from them.
 - [`flutter/`](flutter/) contains the Flutter package, bundled fonts and tests.
   See [package setup](flutter/README.md) for use in an app.
 
+- [readcheck](tool/readcheck/README.md) checks replies, status lines, and reports.
+
 Apps depend on this repository pinned to a commit.
 
 ## Launcher icons
