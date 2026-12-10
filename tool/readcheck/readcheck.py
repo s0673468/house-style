@@ -69,8 +69,10 @@ WORD = re.compile(r"[^\W_]+(?:['’\-][^\W_]+)*", re.UNICODE)
 HEADING = re.compile(r"^\s*#{1,6}\s+")
 SUGGESTED_HEADING = re.compile(r"^\*{0,2}Suggested replies:?\*{0,2}\s*$", re.I)
 SUGGESTED_ITEM = re.compile(r"^(\s*)(\d+)[.)]\s+(\S.*)$")
+# A question TO the reader (the agent asking), not a question the reader asks: "Why is it red?" is a fine offer.
 QUESTION_START = re.compile(
-    r"^(?:should|shall|do you|would you|can you|could you|want me to|is it ok(?:ay)?|ok(?:ay)? to)\b", re.I
+    r"^(?:should (?:i|we)|shall (?:i|we)|do you|would you|want me to|may i|can i|is it ok(?:ay)?|ok(?:ay)? to|"
+    r"are you|did you)\b", re.I
 )
 APPROVAL = re.compile(r"\b(?:approv(?:e|al)|permission|go[- ]ahead|give the go|sign off|okay to|allowed to)\b", re.I)
 AGENT_VOICE = re.compile(r"^(?:I['’]ll|I will|I can|Let me|We will)\b", re.I)
@@ -115,6 +117,7 @@ CODE_TOKEN = re.compile(
     rf"|#\d+\b|{VERSION}|{NUMBER}(?!\w)", re.I
 )
 PATH_OR_HASH = re.compile(rf"{PATH}|{HASH}")
+URL = re.compile(r"\bhttps?://\S+")
 ABBREVIATION = re.compile(r"\b(?:i\.e\.|e\.g\.|etc\.|vs\.|Mr\.|Mrs\.|Dr\.|[A-Z]\.)", re.I)
 
 
@@ -250,7 +253,7 @@ def check_suggestions(text):
         yield finding("ERROR", "sr-count", f"Number {SUGGESTION_MIN_ITEMS} or {SUGGESTION_MAX_ITEMS} offers in order.")
     for _, item, _ in items:
         plain = item.strip("*_ \"“”")
-        if plain.endswith("?") or QUESTION_START.match(plain):
+        if QUESTION_START.match(plain):
             yield finding("ERROR", "sr-question", "Write this offer as a request the reader could send.", item)
         if APPROVAL.search(plain):
             yield finding("ERROR", "sr-approval", "Remove the request for approval.", item)
@@ -345,27 +348,37 @@ def check_reader(text, readers):
             yield finding("WARN", "third-person", "Address the reader directly.", match[0])
 
 
+# The lead: IDs and paths here hide the main point. Later in the text they are fine.
+LEAD_SENTENCES = 2
+# A reference list tucked at the very end ("Changes: #964, #965.") is where IDs belong.
+REFERENCE_LABEL = re.compile(r"^\s*(?:[-*+]\s+)?\**[A-Za-z][\w ]{0,30}:\**\s")
+# A bold lead-in such as "**What was not checked:**" works as a heading, not as words of the sentence.
+LEAD_LABEL = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\*\*[^*\n]{1,60}\*\*:?\s*")
+
+
 def check_prose(text, jargon_extra, now):
     jargon = whole_terms((*JARGON, *jargon_extra))
     unexplained = {}
-    for index, (paragraph, is_table) in enumerate(paragraphs(text)):
-        if index == 0:
-            for match in PATH_OR_HASH.finditer(paragraph):
-                yield finding("WARN", "ids-early", "Move this path or commit ID out of the opening paragraph.", match[0])
+    blocks = list(paragraphs(text))
+    for index, (paragraph, is_table) in enumerate(blocks):
         parts = [paragraph] if is_table else list(sentences(paragraph))
+        if index == 0:
+            for match in PATH_OR_HASH.finditer(mask(URL, " ".join(parts[:LEAD_SENTENCES]))):
+                yield finding("WARN", "ids-early", "Move this path or commit ID out of the opening sentences.", match[0])
         if not is_table and (len(parts) > PARAGRAPH_SENTENCES or word_count(paragraph) > PARAGRAPH_WORDS):
             yield finding("WARN", "paragraph-long", "Break this paragraph into smaller ideas.", paragraph)
-        for sentence in parts:
-            words = word_count(sentence)
+        for position, sentence in enumerate(parts):
+            words = word_count(LEAD_LABEL.sub("", sentence, count=1))
             if not is_table and words > SENTENCE_WARN_WORDS:
                 severity = "ERROR" if words > SENTENCE_ERROR_WORDS else "WARN"
                 yield finding(severity, "sentence-long", f"Shorten this sentence of {words} words.", sentence)
             count = code_count(sentence)
-            if count >= DENSE_WARN_TOKENS:
+            tucked = index == len(blocks) - 1 and position == len(parts) - 1 and REFERENCE_LABEL.match(sentence)
+            if count >= DENSE_WARN_TOKENS and not tucked:
                 severity = "ERROR" if count >= DENSE_ERROR_TOKENS else "WARN"
                 unit = "row" if is_table else "sentence"
                 yield finding(severity, "dense", f"Spread out the {count} references and numbers in this {unit}.", sentence)
-            prose = mask(INLINE_CODE, sentence)
+            prose = mask(URL, mask(INLINE_CODE, sentence))
             if not EXPLANATION.search(prose):
                 for match in jargon.finditer(prose):
                     if not re.match(r"\s+\(", prose[match.end():]):
@@ -394,8 +407,12 @@ def check_line(text, now=None, jargon_extra=()):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
-    lines = [line for line in strip_fences(text).splitlines() if line.strip()]
+    lines = [LINE_PREFIX.sub("", line, count=1) for line in strip_fences(text).splitlines() if line.strip()]
     return [result for line in lines for result in check_prose(line, jargon_extra, now)]
+
+
+# A board line's machine prefix ("- 2026-12-02T10:00Z [DONE topic=X link=https://...]") is not read as prose.
+LINE_PREFIX = re.compile(r"^\s*[-*]\s+(?:\d{4}-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?Z?)?\s+)?(?:\[[A-Z]+\b[^\]]*\]\s*)?")
 
 
 WHITE = (1., 1., 1., 1.)
@@ -861,7 +878,8 @@ def svg_full_rect(rect, svg):
     )
 
 
-def svg_background(chart, styles=(), custom=None, parent=None):
+def svg_background(chart, styles=(), custom=None, parent=None, base=WHITE):
+    """The chart's own background over `base` (white for a standalone file, the page for an inline chart)."""
     element = Element("svg", chart.attrs, parent)
     rules = [*styles, *(rule for style in chart.styles for rule in read_css(style))]
     values, variables = computed_styles(element, rules, "screen", custom or {})
@@ -878,11 +896,13 @@ def svg_background(chart, styles=(), custom=None, parent=None):
                 color = (*color[:3], color[3] * color_channel(opacity))
             except ValueError:
                 pass
-            result = composite(color, composite(result, WHITE))
+            if color[3] == 0:
+                continue  # a transparent full-size rect is a hover/hit area, not a background
+            result = composite(color, composite(result, base))
         elif fill != "none" and result[3] == 0:
             return None
         break
-    return composite(result, WHITE) if result[3] else None
+    return composite(result, base) if result[3] else None
 
 
 SCRIPT_STRING = r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`'''
@@ -1016,7 +1036,7 @@ def check_html(text):
 
     parent = Element("body", report.body, Element("html", report.html))
     for chart in report.svgs:
-        background = svg_background(chart, rules, screen.custom, parent)
+        background = svg_background(chart, rules, screen.custom, parent, screen.background)
         if background is not None and luminance(background) > IMAGE_MAX_LUMINANCE:
             yield finding("ERROR", "html-chart-light", "Give this embedded SVG a dark background.", "SVG chart")
     for index, encoded in enumerate(report.pngs, 1):

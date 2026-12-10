@@ -119,7 +119,33 @@ class ReplyTests(unittest.TestCase):
             [("ERROR", "sr-not-last"), ("WARN", "sr-agent-voice"), ("WARN", "sr-long")],
         )
         self.assertEqual(rules(self.check("Done.\n\nSuggested replies:\n\n1. Open it\n3. Print it")), ["sr-count"])
-        self.assertEqual(rules(self.check("Done.\n\nSuggested replies:\n\n1. Open it\n2. Can you print it")), ["sr-question"])
+        self.assertEqual(rules(self.check("Done.\n\nSuggested replies:\n\n1. Open it\n2. Do you want me to print it?")), ["sr-question"])
+        # The reader's own question or request is a fine offer (a real case: "Why is the brake still closed?").
+        self.assertEqual(rules(self.check("Done.\n\nSuggested replies:\n\n1. Open it\n2. Why is it still red?\n3. Can you print it")), [])
+
+    def test_board_line_prefix_is_not_prose(self):
+        line = ("- 2026-12-02T10:00Z [DONE topic=Track link=https://example.com/org/repo/pull/977] "
+                "The Bedtime card is on your phone.")
+        self.assertEqual(rules(readcheck.check_line(line, NOW)), [])
+
+    def test_ids_tucked_at_the_end_pass(self):
+        line = ("- 2026-12-09T22:00Z [DONE topic=Track] Backups are sturdier. They run when the sync fails. "
+                "The old route is gone. Changes: #964, #965, #968, #973, #975.")
+        self.assertEqual(rules(readcheck.check_line(line, NOW)), [])
+        early = "- 2026-12-09T22:00Z [DONE topic=Track] Merged as 4e5713461b19 in ~/Code/x. It works."
+        self.assertEqual(rules(readcheck.check_line(early, NOW)), ["ids-early", "ids-early"])
+        middle = "Done. It works. Changes: #964, #965, #968, #973. Then more text follows here."
+        self.assertIn("dense", rules(readcheck.check_line(middle, NOW)))
+
+    def test_links_are_not_paths_or_jargon(self):
+        reply = ("Desk: https://example.com/artifact/AbC123def456/api\n\nAll good today.\n\n"
+                 "Suggested replies:\n\n1. Open the Desk\n2. Show me yesterday")
+        self.assertEqual(rules(self.check(reply)), [])
+
+    def test_bold_lead_label_is_not_part_of_the_sentence(self):
+        body = " ".join(["word"] * 38)
+        reply = f"**What was not checked:** {body}.\n\nSuggested replies:\n\n1. Open it\n2. Print it"
+        self.assertEqual(signatures(self.check(reply)), [("WARN", "sentence-long")])
 
     def test_short_status_exception_and_fenced_heading(self):
         self.assertEqual(rules(self.check("Done.")), [])
@@ -336,10 +362,18 @@ class ImageTests(unittest.TestCase):
             ('<svg><style>svg { background: #111 }</style></svg>', []),
             ('<svg><style>rect.bg { fill: #111 }</style><rect class="bg" width="100%" height="100%"/></svg>', []),
             ('<svg></svg>', ["image-light"]),
+            # Real case: a transparent full-size hover area is not a background; the file is still transparent.
+            ('<svg viewBox="0 0 220 26"><rect width="220" height="26" fill="transparent"/></svg>', ["image-light"]),
         )
         for data, expected in examples:
             with self.subTest(svg=data):
                 self.assertEqual(rules(readcheck.check_image(data.encode())), expected)
+
+    def test_inline_svg_with_transparent_hover_area_on_dark_page(self):
+        page = ('<style>html{background:#181a1c;color:#eee;print-color-adjust:exact}</style>'
+                '<svg viewBox="0 0 220 26"><circle r="5" fill="#338ced"/>'
+                '<rect x="0" y="0" width="220" height="26" fill="transparent" class="hit"/></svg>')
+        self.assertEqual(rules(readcheck.check_html(page)), [])
 
     def test_unsupported_png_without_converter(self):
         png = make_png(1, [b"\x00"], kind=0, depth=1)
