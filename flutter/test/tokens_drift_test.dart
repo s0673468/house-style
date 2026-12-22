@@ -37,12 +37,13 @@ void main() {
     );
   });
 
-  test('Dart and CSS mirrors regenerate byte for byte', () async {
+  test('Dart, CSS and Kotlin mirrors regenerate byte for byte', () async {
     final scratch = await Directory.systemTemp.createTemp('house-style-drift-');
     addTearDown(() => scratch.delete(recursive: true));
     for (final path in [
       'tool/generate.dart',
       'tokens.json',
+      'compose/House.kt',
       for (final letter in const ['P', 'R', 'T'])
         'icons/$letter/android/drawable/ic_launcher_foreground.xml',
     ]) {
@@ -59,7 +60,11 @@ void main() {
       workingDirectory: scratch.path,
     );
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
-    for (final path in ['flutter/lib/src/tokens.g.dart', 'css/tokens.css']) {
+    for (final path in [
+      'flutter/lib/src/tokens.g.dart',
+      'css/tokens.css',
+      'compose/House.kt',
+    ]) {
       expect(
         File('${scratch.path}/$path').readAsBytesSync(),
         orderedEquals(File('${root.path}/$path').readAsBytesSync()),
