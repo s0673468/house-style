@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -9,6 +8,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:house_style/house_style.dart';
+
+import 'support/harness.dart';
 
 const _destinations = [
   HouseDestination(
@@ -35,19 +36,19 @@ const _settings = HouseDestination(
 const _labels = ['Notifications', 'Cruciferous', 'Supplements'];
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadHouseFonts);
 
   for (final width in [320.0, 412.0]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets('navigation and headers at $width dp with ${scale}x text', (
         tester,
       ) async {
-        _view(tester, width);
+        setView(tester, width);
         var selected = 0;
         var back = 0;
         var action = 0;
         await tester.pumpWidget(
-          _app(
+          houseApp(
             scale: scale,
             home: StatefulBuilder(
               builder: (context, setState) => HouseScaffold(
@@ -91,11 +92,11 @@ void main() {
         );
         expect(
           tester.getSize(find.byType(HouseBottomBar)).height,
-          HsBar.height,
+          scale == 1 ? HsBar.height : greaterThanOrEqualTo(HsBar.height),
         );
-        _target(tester, find.byTooltip('Settings'));
-        _target(tester, find.byType(BackButton));
-        _target(tester, find.bySemanticsLabel('Today'));
+        expectTarget(tester, find.byTooltip('Settings'));
+        expectTarget(tester, find.byType(BackButton));
+        expectTarget(tester, find.bySemanticsLabel('Today'));
         expect(
           tester.getSemantics(find.bySemanticsLabel('Today')),
           matchesSemantics(
@@ -108,15 +109,18 @@ void main() {
             hasTapAction: true,
           ),
         );
-        _navColor(tester, 'Today', Icons.home, selected: true);
-        _navColor(tester, 'Entries', Icons.list_alt_outlined, selected: false);
+        _place(tester, 'Today', current: true);
+        _place(tester, 'Entries', current: false);
+        expect(find.byIcon(Icons.home), findsNothing);
+        expect(find.byIcon(Icons.home_outlined), findsNothing);
 
         await tester.tap(find.byTooltip('Settings'));
         await tester.tap(find.byType(BackButton));
         await tester.tap(find.text('Entries'));
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect([action, back, selected], [1, 1, 1]);
-        _navColor(tester, 'Entries', Icons.list_alt, selected: true);
+        _place(tester, 'Entries', current: true);
+        _place(tester, 'Today', current: false);
         await tester.tap(find.byTooltip('More actions'));
         await tester.pumpAndSettle();
         expect(find.text('More options'), findsOneWidget);
@@ -126,11 +130,11 @@ void main() {
       testWidgets(
         'panels, rows, numbers and states at $width dp with ${scale}x text',
         (tester) async {
-          _view(tester, width, height: 1600);
+          setView(tester, width, height: 1600);
           var retry = 0;
           var tap = 0;
           await tester.pumpWidget(
-            _app(
+            houseApp(
               scale: scale,
               home: Scaffold(
                 body: ListView(
@@ -198,15 +202,18 @@ void main() {
                 )
                 .first,
           );
-          expect(panel.color, HsColors.panel);
+          expect(panel.color, HsColors.lift);
+          expect(panel.elevation, hsElevation);
+          expect(panel.shape, isNull, reason: 'an object has no outline');
+          final number = tester.widget<Text>(find.text('91')).style!;
+          expect(number.fontWeight, FontWeight.w300);
           expect(
-            (panel.shape as RoundedRectangleBorder).side.color,
-            HsColors.rule,
+            number.fontSize,
+            greaterThanOrEqualTo(HsType.display.fontSize!),
           );
-          expect(tester.widget<Text>(find.text('91')).style, HsType.display);
           expect(
-            tester.widget<Text>(find.text('points')).style,
-            HsType.caption,
+            tester.widget<Text>(find.text('points')).style!.color,
+            HsColors.quiet,
           );
           expect(find.bySemanticsLabel('Loading'), findsOneWidget);
           expect(find.text('Waiting to sync · 3'), findsOneWidget);
@@ -216,8 +223,8 @@ void main() {
             tester.getSize(row).height,
             greaterThanOrEqualTo(HsLayout.rowMinHeight),
           );
-          _target(tester, row);
-          _target(tester, find.widgetWithText(OutlinedButton, 'Retry'));
+          expectTarget(tester, row);
+          expectTarget(tester, find.widgetWithText(OutlinedButton, 'Retry'));
           await tester.tap(row);
           await tester.tap(find.text('Retry'));
           await tester.tap(find.text('What changed'));
@@ -232,13 +239,13 @@ void main() {
       );
 
       testWidgets('choices at $width dp with ${scale}x text', (tester) async {
-        _view(tester, width);
+        setView(tester, width);
         var tile = 0;
         var chip = true;
         var segment = 0;
         var count = 3;
         await tester.pumpWidget(
-          _app(
+          houseApp(
             scale: scale,
             home: Scaffold(
               body: StatefulBuilder(
@@ -283,9 +290,9 @@ void main() {
           'Month',
           'Year',
         ]) {
-          _target(tester, find.bySemanticsLabel(label));
+          expectTarget(tester, find.bySemanticsLabel(label));
         }
-        _target(tester, find.byType(HouseCountTile));
+        expectTarget(tester, find.byType(HouseCountTile));
         for (final label in _labels) {
           final finder = find.text(label);
           final paragraph = tester.renderObject<RenderParagraph>(finder);
@@ -324,16 +331,15 @@ void main() {
             hasTapAction: true,
           ),
         );
-        final countBox = tester.widget<Container>(
-          find.descendant(
-            of: find.byType(HouseCountTile),
-            matching: find.byType(Container),
-          ),
+        final countBox = tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(HouseCountTile),
+                matching: find.byType(Material),
+              )
+              .first,
         );
-        expect(
-          ((countBox.decoration as BoxDecoration).border as Border).top.color,
-          HsColors.rule,
-        );
+        expect(countBox.color, HsColors.lift);
 
         await tester.tap(find.text('Cruciferous'));
         await tester.tap(find.text('Include archived'));
@@ -350,12 +356,12 @@ void main() {
       testWidgets(
         'auth and keyboard interaction at $width dp with ${scale}x text',
         (tester) async {
-          _view(tester, width);
+          setView(tester, width);
           var signOuts = 0;
           final signedIn = ValueNotifier(false);
           addTearDown(signedIn.dispose);
           await tester.pumpWidget(
-            _app(
+            houseApp(
               scale: scale,
               home: KeyboardFocusOutline(
                 child: Scaffold(
@@ -377,7 +383,7 @@ void main() {
           signedIn.value = true;
           await tester.pump();
           final button = find.widgetWithText(OutlinedButton, 'Sign out');
-          _target(tester, button);
+          expectTarget(tester, button);
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pumpAndSettle();
           expect(_focusPainter(tester).rect, isNotNull);
@@ -405,9 +411,9 @@ void main() {
   testWidgets('rail keeps labels on one line at 2x text with minimal growth', (
     tester,
   ) async {
-    _view(tester, 600);
+    setView(tester, 600);
     await tester.pumpWidget(
-      _app(
+      houseApp(
         scale: 2,
         home: HouseScaffold(
           destinations: _destinations,
@@ -421,9 +427,9 @@ void main() {
     );
     final railWidth = tester.getSize(find.byType(HouseRail)).width;
     expect(railWidth, greaterThanOrEqualTo(HsRail.width));
-    // Grows only to fit the widest label plus 8 dp each side.
+    // Grows only to fit the widest label plus the page margin each side.
     expect(railWidth, lessThanOrEqualTo(HsRail.width * 1.5));
-    final oneLine = HsBar.labelStyle.height! * HsBar.labelStyle.fontSize! * 2;
+    final oneLine = HsBar.wordStyle.height! * HsBar.wordStyle.fontSize! * 2;
     for (final label in ['Today', 'Entries', 'Trends', 'Settings']) {
       expect(
         tester.getSize(find.text(label)).height,
@@ -437,11 +443,11 @@ void main() {
   testWidgets('rail, Settings, and page margins switch at the token widths', (
     tester,
   ) async {
-    _view(tester, 599);
+    setView(tester, 599);
     var selected = 0;
     var settings = 0;
     await tester.pumpWidget(
-      _app(
+      houseApp(
         home: StatefulBuilder(
           builder: (context, setState) => HouseScaffold(
             railLeading: const Text('Journal'),
@@ -476,9 +482,9 @@ void main() {
     }
     await tester.tap(find.text('Trends'));
     await tester.tap(find.text('Settings'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect([selected, settings], [2, 1]);
-    _navColor(tester, 'Trends', Icons.insights, selected: true);
+    _place(tester, 'Trends', current: true);
     expect(tester.takeException(), isNull);
   });
 
@@ -488,7 +494,7 @@ void main() {
     final signedIn = StreamController<bool>(sync: true);
     addTearDown(signedIn.close);
     await tester.pumpWidget(
-      _app(
+      houseApp(
         home: Scaffold(
           body: HouseAuthGate.stream(
             signedIn: signedIn.stream,
@@ -526,7 +532,7 @@ void main() {
         },
       );
       await tester.pumpWidget(
-        _app(
+        houseApp(
           home: StatefulBuilder(
             builder: (context, setState) {
               setTab = setState;
@@ -579,7 +585,7 @@ void main() {
     (tester) async {
       const behavior = AppScrollBehavior();
       await tester.pumpWidget(
-        _app(
+        houseApp(
           home: const Scaffold(
             body: ScrollConfiguration(
               behavior: behavior,
@@ -602,11 +608,11 @@ void main() {
   for (final width in [320.0, 412.0]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
-        'text field label sits above the outline at $width dp, ${scale}x text',
+        'text field label sits above the field at $width dp, ${scale}x text',
         (tester) async {
-          _view(tester, width);
+          setView(tester, width);
           await tester.pumpWidget(
-            _app(
+            houseApp(
               scale: scale,
               home: const Scaffold(
                 body: Padding(
@@ -636,12 +642,12 @@ void main() {
   }
 
   testWidgets('renders the 412 dp kit sheet', (tester) async {
-    _view(tester, 412, height: 1512);
+    setView(tester, 412, height: 1700);
     final boundary = GlobalKey();
     await tester.pumpWidget(
       RepaintBoundary(
         key: boundary,
-        child: _app(
+        child: houseApp(
           home: HouseScaffold(
             railLeading: const Text('Journal'),
             destinations: _destinations,
@@ -829,82 +835,36 @@ void main() {
   );
 }
 
-Widget _app({required Widget home, double scale = 1}) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  theme: buildHouseTheme(),
-  builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-    child: child!,
-  ),
-  home: home,
-);
-
-void _view(WidgetTester tester, double width, {double height = 800}) {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, height);
-  addTearDown(tester.view.reset);
-}
-
-Future<void> _loadFonts() async {
-  final manifest =
-      jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
-  for (final entry in manifest.cast<Map<String, dynamic>>()) {
-    final family = entry['family'] as String;
-    if (family != HsType.family &&
-        family != HsType.body.fontFamily &&
-        family != 'MaterialIcons') {
-      continue;
-    }
-    final loader = FontLoader(
-      family == HsType.family ? HsType.body.fontFamily! : family,
-    );
-    for (final font in entry['fonts'] as List) {
-      loader.addFont(rootBundle.load(font['asset'] as String));
-    }
-    await loader.load();
-  }
-}
-
-void _target(WidgetTester tester, Finder finder) {
-  final size = tester.getSize(finder);
-  expect(size.width, greaterThanOrEqualTo(HsLayout.touchTarget));
-  expect(size.height, greaterThanOrEqualTo(HsLayout.touchTarget));
-}
-
-void _navColor(
-  WidgetTester tester,
-  String label,
-  IconData icon, {
-  required bool selected,
-}) {
-  final text = tester.widget<Text>(find.text(label));
+/// The current word is in full text colour under the sand piece of the line;
+/// the others are quiet.
+void _place(WidgetTester tester, String word, {required bool current}) {
+  final finder = find.text(word);
+  final style = tester.renderObject<RenderParagraph>(finder).text.style!;
+  expect(style.color, current ? HsBar.current : HsBar.other);
+  expect(style.fontWeight, FontWeight.w500);
+  final mark = tester.getRect(find.byKey(const ValueKey('mark')));
+  final center = tester.getCenter(finder);
+  final beside = mark.height > mark.width;
   expect(
-    text.style!.color,
-    selected ? HsBar.selectedLabel : HsBar.unselectedLabel,
+    beside
+        ? (mark.center.dy - center.dy).abs() < 1
+        : (mark.center.dx - center.dx).abs() < 1 && mark.top < center.dy,
+    current,
+    reason: '$word and the mark',
   );
-  expect(text.style!.fontWeight, FontWeight.w500);
-  final iconFinder = find.byIcon(icon);
   expect(
-    tester.widget<Icon>(iconFinder).color,
-    selected ? HsBar.selectedIcon : HsBar.unselectedIcon,
+    mark.size,
+    beside
+        ? const Size(HsBar.markThickness, HsBar.markLength)
+        : const Size(HsBar.markLength, HsBar.markThickness),
   );
-  if (selected) {
-    final pill = find
-        .ancestor(of: iconFinder, matching: find.byType(Container))
-        .first;
-    expect(tester.getSize(pill), const Size(HsBar.pillWidth, HsBar.pillHeight));
-    expect(
-      (tester.widget<Container>(pill).decoration as BoxDecoration).color,
-      HsBar.pillColor,
-    );
-  }
 }
 
 void _choiceColor(WidgetTester tester, String label, {required bool selected}) {
   final finder = find.text(label);
   final text = tester.widget<Text>(finder);
   expect(text.style!.color, selected ? HsSelected.label : HsUnselected.label);
-  expect(text.style!.fontWeight, HsType.label.fontWeight);
+  expect(text.style!.fontWeight, HsType.body.fontWeight);
   final container = tester.widget<AnimatedContainer>(
     find.ancestor(of: finder, matching: find.byType(AnimatedContainer)).first,
   );

@@ -47,8 +47,8 @@ class HouseSkeletonBar extends StatelessWidget {
     alignment: AlignmentDirectional.centerStart,
     child: DecoratedBox(
       decoration: const BoxDecoration(
-        color: HsColors.raised,
-        borderRadius: BorderRadius.all(Radius.circular(HsRadius.control)),
+        color: HsColors.lift,
+        borderRadius: BorderRadius.all(Radius.circular(HsRadius.word)),
       ),
       child: SizedBox(height: height),
     ),
@@ -141,6 +141,8 @@ class HouseStatusBanner extends StatelessWidget {
   );
 }
 
+/// The version 1 sync line. The dot after the name now says this, with the
+/// count in its sentence.
 class HousePendingLine extends StatelessWidget {
   const HousePendingLine({super.key, required this.count}) : assert(count >= 0);
 

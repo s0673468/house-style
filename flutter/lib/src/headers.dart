@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'house_motion.dart';
+import 'name.dart';
+import 'sheet.dart';
 import 'tokens.g.dart';
 
 class HouseHeaderAction {
@@ -21,6 +22,9 @@ class HouseHeaderAction {
   );
 }
 
+/// The version 1 page header: a title without a dot. First pages now start with
+/// a [HouseTopRow].
+///
 /// A header for scrollable page content. An overflow sheet occupies one of
 /// the two icon slots. Expose any remaining actions in the sheet.
 class HousePageHeader extends StatelessWidget {
@@ -68,26 +72,17 @@ class HousePageHeader extends StatelessWidget {
         ),
         for (final action in actions.take(actionSlots)) action._button(),
         if (overflowBuilder case final builder?)
-          HouseHeaderAction(
-            icon: Icons.more_horiz,
+          HouseMoreButton(
             label: 'More actions',
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              useSafeArea: true,
-              isScrollControlled: true,
-              sheetAnimationStyle: AnimationStyle(
-                duration: HouseMotion.duration(context, HsMotion.base),
-                reverseDuration: HouseMotion.duration(context, HsMotion.fast),
-              ),
-              builder: (context) =>
-                  SafeArea(top: false, child: builder(context)),
-            ),
-          )._button(),
+            onPressed: () => showHouseSheet<void>(context, builder: builder),
+          ),
       ],
     );
   }
 }
 
+/// The first row of a page that lies on top of another one: a back arrow and
+/// the page's title, at the height of the app's name, and no dot.
 class HousePushedHeader extends StatelessWidget {
   const HousePushedHeader({super.key, required this.title, this.onBack});
 
@@ -96,17 +91,27 @@ class HousePushedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        BackButton(color: HsHeader.iconColor, onPressed: onBack),
-        const SizedBox(width: HsSpace.relatedLines),
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(title, style: HsType.pushedTitle),
+    return Padding(
+      padding: EdgeInsets.only(top: houseTopSpace(context)),
+      child: Row(
+        children: [
+          // The arrow itself starts on the margin; its target ends 48 further.
+          BackButton(
+            onPressed: onBack,
+            style: IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              alignment: AlignmentDirectional.centerStart,
+              fixedSize: const Size.square(HsLayout.touchTarget),
+            ),
           ),
-        ),
-      ],
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: HsType.name),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -352,6 +352,9 @@ abstract final class HsBar {
   static const current = HsColors.text;
   static const other = HsColors.quiet;
   static const wordStyle = HsType.word;
+
+  // Names from version 1.
+  static const labelStyle = wordStyle;
 }
 
 abstract final class HsRail {

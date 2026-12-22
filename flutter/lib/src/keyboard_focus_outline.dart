@@ -120,7 +120,7 @@ class _KeyboardFocusOutlineState extends State<KeyboardFocusOutline> {
                           HouseMotion.fast,
                         ),
                         curve: HouseMotion.standard,
-                        reverseCurve: HouseMotion.accelerate,
+                        reverseCurve: HouseMotion.leave,
                       ),
                     ),
                   ),
@@ -162,7 +162,13 @@ class KeyboardFocusPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         rect!.inflate(offset + width / 2),
-        const Radius.circular(HsRadius.control + offset),
+        // The ring follows the main button's rounder corners.
+        Radius.circular(
+          (rect!.height >= HsMainButton.height
+                  ? HsRadius.button
+                  : HsRadius.word) +
+              offset,
+        ),
       ),
       Paint()
         ..color = color

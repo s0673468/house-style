@@ -664,7 +664,7 @@
     },
     "aliases": {
       "type": "object",
-      "required": ["color", "type", "space", "layout", "radius", "motion"],
+      "required": ["color", "type", "space", "layout", "bar", "radius", "motion"],
       "additionalProperties": false,
       "properties": {
         "color": {
@@ -744,6 +744,11 @@
               "touchTarget"
             ]
           }
+        },
+        "bar": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"enum": ["wordStyle"]}
         },
         "radius": {
           "type": "object",

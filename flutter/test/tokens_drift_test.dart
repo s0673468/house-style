@@ -24,14 +24,14 @@ void main() {
     expect(
       schema.validate({
         ...tokens,
-        'color': {...color}..remove('canvas'),
+        'color': {...color}..remove('ground'),
       }).isValid,
       isFalse,
     );
     expect(
       schema.validate({
         ...tokens,
-        'color': {...color, 'canvas': 'blue'},
+        'color': {...color, 'ground': 'blue'},
       }).isValid,
       isFalse,
     );
@@ -65,6 +65,14 @@ void main() {
     'every text and status token meets the contrast floor on all surfaces',
     () {
       const text = {
+        'text': HsColors.text,
+        'soft': HsColors.soft,
+        'quiet': HsColors.quiet,
+        'sand': HsColors.sand,
+        'sea': HsColors.sea,
+        'seaLight': HsColors.seaLight,
+        'good': HsColors.good,
+        'care': HsColors.care,
         'textPrimary': HsColors.textPrimary,
         'textSecondary': HsColors.textSecondary,
         'textMuted': HsColors.textMuted,
@@ -77,6 +85,10 @@ void main() {
         'neutral': HsStatus.neutral,
       };
       const surfaces = {
+        'ground': HsColors.ground,
+        'lift': HsColors.lift,
+        'lift2': HsColors.lift2,
+        'sandWash': HsColors.sandWash,
         'canvas': HsColors.canvas,
         'panel': HsColors.panel,
         'raised': HsColors.raised,
@@ -91,10 +103,19 @@ void main() {
           );
         }
       }
-      expect(
-        _contrast(HsColors.onAccent, HsColors.accent),
-        greaterThanOrEqualTo(HsA11y.minTextContrast),
-      );
+      // What is written on the band of a chart, and on solid sand.
+      for (final (ink, fill) in const [
+        (HsColors.soft, HsColors.seaWash),
+        (HsColors.sea, HsColors.seaWash),
+        (HsColors.onSand, HsColors.sand),
+        (HsColors.onAccent, HsColors.accent),
+        (HsMainButton.label, HsMainButton.fill),
+      ]) {
+        expect(
+          _contrast(ink, fill),
+          greaterThanOrEqualTo(HsA11y.minTextContrast),
+        );
+      }
     },
   );
 }

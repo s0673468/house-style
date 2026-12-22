@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'house_motion.dart';
+import 'lifted.dart';
+import 'measure.dart';
+import 'theme.dart';
 import 'tokens.g.dart';
 
+/// A word to choose. Chosen ones lie on the sand wash with a fine sand line,
+/// the others on the lift colour. It looks 40 high and takes touches over 48,
+/// so rows of them need no gap of their own.
 class HouseChoiceChip extends StatelessWidget {
   const HouseChoiceChip({
     super.key,
@@ -20,8 +26,8 @@ class HouseChoiceChip extends StatelessWidget {
     label: label,
     selected: selected,
     onTap: onTap,
-    radius: HsRadius.chip,
-    horizontalPadding: HsSpace.relatedLines,
+    horizontalPadding: 14,
+    loose: true,
   );
 }
 
@@ -42,7 +48,6 @@ class HouseChoiceTile extends StatelessWidget {
     label: label,
     selected: selected,
     onTap: onTap,
-    radius: HsRadius.control,
     horizontalPadding: HsSpace.grid,
   );
 }
@@ -74,7 +79,8 @@ class HouseChoiceTileGrid extends StatelessWidget {
             _ => null,
           };
           if (label == null) return width;
-          final measured = _wordWidth(context, label) + HsSpace.grid * 2;
+          final measured =
+              houseWordWidth(context, label, HsType.body) + HsSpace.grid * 2;
           return measured > width ? measured : width;
         });
         final gap = HsSpace.betweenTiles;
@@ -115,18 +121,6 @@ class HouseChoiceTileGrid extends StatelessWidget {
   }
 }
 
-double _wordWidth(BuildContext context, String label) {
-  final painter = TextPainter(
-    text: TextSpan(text: label, style: HsType.label),
-    textDirection: Directionality.of(context),
-    locale: Localizations.maybeLocaleOf(context),
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final width = painter.minIntrinsicWidth.ceilToDouble();
-  painter.dispose();
-  return width;
-}
-
 /// A single-select range control. Values can be enums, numbers or strings.
 class HouseSegmented<T> extends StatelessWidget {
   const HouseSegmented({
@@ -145,15 +139,14 @@ class HouseSegmented<T> extends StatelessWidget {
     final change = onChanged;
     return Wrap(
       spacing: HsSpace.betweenTiles,
-      runSpacing: HsSpace.betweenTiles,
       children: [
         for (final option in options.entries)
           _Choice(
             label: option.value,
             selected: option.key == selected,
             onTap: change == null ? null : () => change(option.key),
-            radius: HsRadius.control,
-            horizontalPadding: HsSpace.relatedLines,
+            horizontalPadding: 14,
+            loose: true,
             singleSelect: true,
           ),
       ],
@@ -161,7 +154,8 @@ class HouseSegmented<T> extends StatelessWidget {
   }
 }
 
-/// A counter with the ordinary rule outline, including when its count is positive.
+/// A counter on the lift colour. It is not a choice, so it never takes the
+/// sand line, whatever its count.
 class HouseCountTile extends StatelessWidget {
   const HouseCountTile({
     super.key,
@@ -176,45 +170,50 @@ class HouseCountTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(HsRadius.control));
-    final tile = Container(
-      constraints: const BoxConstraints(
-        minHeight: HsLayout.touchTarget,
-        minWidth: HsLayout.touchTarget,
-      ),
-      decoration: BoxDecoration(
+    const radius = BorderRadius.all(Radius.circular(HsRadius.word));
+    final tile = Material(
+      color: HouseLifted.fillOf(context),
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: radius,
-        border: Border.all(
-          color: HsUnselected.outline,
-          width: HsUnselected.outlineWidth,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: HsSpace.grid,
-          vertical: HsSpace.relatedLines,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(count, textAlign: TextAlign.center, style: HsType.numeral),
-            Text(label, textAlign: TextAlign.center, style: HsType.label),
-          ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: HsLayout.touchTarget,
+            minWidth: HsLayout.touchTarget,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: HsSpace.grid,
+              vertical: HsSpace.relatedLines,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(count, textAlign: TextAlign.center, style: _number),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: HsType.supporting,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
-    if (onTap == null) return MergeSemantics(child: tile);
     return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(onTap: onTap, borderRadius: radius, child: tile),
-        ),
-      ),
+      child: onTap == null ? tile : Semantics(button: true, child: tile),
     );
   }
+
+  static final _number = HsType.display.copyWith(
+    fontSize: 28,
+    height: 34 / 28,
+    letterSpacing: 0,
+    fontVariations: const [FontVariation.opticalSize(28)],
+  );
 }
 
 class _Choice extends StatelessWidget {
@@ -222,22 +221,24 @@ class _Choice extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.radius,
     required this.horizontalPadding,
+    this.loose = false,
     this.singleSelect = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
-  final double radius;
   final double horizontalPadding;
+
+  /// Drawn a little smaller than its touch target.
+  final bool loose;
   final bool singleSelect;
 
   @override
   Widget build(BuildContext context) {
-    final shape = BorderRadius.circular(radius);
-    final accent = Theme.of(context).colorScheme.primary;
+    const shape = BorderRadius.all(Radius.circular(HsRadius.word));
+    const air = HsSpace.grid;
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -247,50 +248,58 @@ class _Choice extends StatelessWidget {
       label: label,
       onTap: onTap,
       excludeSemantics: true,
-      child: AnimatedContainer(
-        duration: HouseMotion.duration(context, HouseMotion.fast),
-        curve: HouseMotion.standard,
-        constraints: const BoxConstraints(
-          minHeight: HsLayout.touchTarget,
-          minWidth: HsLayout.touchTarget,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? HsSelected.fill : HsUnselected.fill,
-          borderRadius: shape,
-        ),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: shape,
-          border: Border.all(
-            color: selected ? accent : HsUnselected.outline,
-            width: selected
-                ? HsSelected.outlineWidth
-                : HsUnselected.outlineWidth,
-          ),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          borderRadius: shape,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: shape,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: HsSpace.relatedLines,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: loose ? air : 0),
+          child: AnimatedContainer(
+            duration: HouseMotion.duration(context, HouseMotion.fast),
+            curve: HouseMotion.standard,
+            constraints: BoxConstraints(
+              minHeight: HsLayout.touchTarget - (loose ? 2 * air : 0),
+              minWidth: HsLayout.touchTarget,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? HsSelected.fill : HouseLifted.fillOf(context),
+              borderRadius: shape,
+            ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: shape,
+              border: Border.all(
+                color: selected
+                    ? houseChosenLine(Theme.of(context).colorScheme.primary)
+                    : HsUnselected.outline,
+                width: selected
+                    ? HsSelected.outlineWidth
+                    : HsUnselected.outlineWidth,
               ),
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  softWrap: true,
-                  style: HsType.label.copyWith(
-                    color: onTap == null
-                        ? HsColors.textDisabled
-                        : selected
-                        ? HsSelected.label
-                        : HsUnselected.label,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: shape,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: shape,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: horizontalPadding,
+                    vertical: HsSpace.relatedLines,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: HsType.body.copyWith(
+                        color: onTap == null
+                            ? HsColors.quiet
+                            : selected
+                            ? HsSelected.label
+                            : HsUnselected.label,
+                      ),
+                    ),
                   ),
                 ),
               ),

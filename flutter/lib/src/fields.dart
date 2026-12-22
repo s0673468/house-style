@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'lifted.dart';
 import 'tokens.g.dart';
 
-/// A text field with its label above the outline, as the house style asks.
+/// A text field with its label above it, as the house style asks.
 ///
-/// The label sits outside the border in supporting style, so it never floats
-/// into or notches the outline. Error text appears below in the danger colour
+/// The field is a filled shape without a line: the lift colour on the ground,
+/// the second lift inside an object or a sheet. The label never floats into it. Error text appears below in the danger colour
 /// through the theme's [InputDecorationTheme].
 class HouseTextField extends StatelessWidget {
   const HouseTextField({
@@ -28,7 +29,8 @@ class HouseTextField extends StatelessWidget {
   final String? hintText;
   final String? errorText;
 
-  /// Inside a panel the field takes the raised fill instead of none.
+  /// Forces the fill for the inside of an object. One inside a `HouseObject` or a
+  /// sheet finds that out by itself.
   final bool inPanel;
   final bool enabled;
   final TextInputType? keyboardType;
@@ -66,8 +68,10 @@ class HouseTextField extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hintText,
                 errorText: errorText,
-                filled: inPanel,
-                fillColor: inPanel ? HsField.fillInPanel : HsField.fill,
+                filled: true,
+                fillColor: inPanel || HouseLifted.of(context)
+                    ? HsField.fillInPanel
+                    : HsField.fill,
               ),
             ),
           ),

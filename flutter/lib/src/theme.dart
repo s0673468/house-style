@@ -2,23 +2,29 @@ import 'package:flutter/material.dart';
 
 import 'tokens.g.dart';
 
+/// The fine line around something chosen: the app's sand, laid thinly over the
+/// sand wash.
+Color houseChosenLine(Color accent) => accent == HsColors.sand
+    ? HsSelected.outline
+    : Color.lerp(HsColors.sandWash, accent, .56)!;
+
 /// The shared flat Material 3 theme. An app can supply its interaction accent.
 ThemeData buildHouseTheme({Color? accent}) {
-  final primary = accent ?? HsColors.accent;
+  final primary = accent ?? HsColors.sand;
   final onPrimary =
       (primary.computeLuminance() + 0.05) /
-              (HsColors.onAccent.computeLuminance() + 0.05) >=
+              (HsColors.onSand.computeLuminance() + 0.05) >=
           HsA11y.minTextContrast
-      ? HsColors.onAccent
-      : HsColors.textPrimary;
+      ? HsColors.onSand
+      : HsColors.text;
   const text = TextTheme(
-    displayLarge: HsType.display,
+    displayLarge: HsType.displayLarge,
     displayMedium: HsType.display,
-    displaySmall: HsType.numeral,
-    headlineLarge: HsType.pageTitle,
-    headlineMedium: HsType.pushedTitle,
+    displaySmall: HsType.display,
+    headlineLarge: HsType.name,
+    headlineMedium: HsType.name,
     headlineSmall: HsType.section,
-    titleLarge: HsType.pushedTitle,
+    titleLarge: HsType.name,
     titleMedium: HsType.section,
     titleSmall: HsType.label,
     bodyLarge: HsType.body,
@@ -30,15 +36,14 @@ ThemeData buildHouseTheme({Color? accent}) {
   );
   const minimum = Size.square(HsLayout.touchTarget);
   const control = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(HsRadius.control)),
+    borderRadius: BorderRadius.all(Radius.circular(HsRadius.word)),
   );
-  const rule = BorderSide(color: HsColors.rule, width: HsStroke.rule);
   const surface = RoundedRectangleBorder(
-    side: rule,
-    borderRadius: BorderRadius.all(Radius.circular(HsRadius.panel)),
+    borderRadius: BorderRadius.all(Radius.circular(HsRadius.object)),
   );
-  const disabled = HsColors.textDisabled;
+  const disabled = HsColors.quiet;
   const noColor = Colors.transparent;
+  final chosen = houseChosenLine(primary);
 
   OutlineInputBorder fieldBorder(
     Color color, [
@@ -53,34 +58,34 @@ ThemeData buildHouseTheme({Color? accent}) {
     brightness: Brightness.dark,
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    scaffoldBackgroundColor: HsColors.canvas,
-    canvasColor: HsColors.canvas,
+    scaffoldBackgroundColor: HsColors.ground,
+    canvasColor: HsColors.ground,
     shadowColor: noColor,
     disabledColor: disabled,
-    dividerColor: HsColors.rule,
+    dividerColor: HsColors.line,
     splashFactory: NoSplash.splashFactory,
     colorScheme: ColorScheme.dark(
       primary: primary,
       onPrimary: onPrimary,
-      primaryContainer: HsColors.accentWash,
-      onPrimaryContainer: HsColors.textPrimary,
-      secondary: HsColors.textSecondary,
-      onSecondary: HsColors.canvas,
-      surface: HsColors.canvas,
-      onSurface: HsColors.textPrimary,
-      onSurfaceVariant: HsColors.textSecondary,
-      surfaceContainerLowest: HsColors.canvas,
-      surfaceContainerLow: HsColors.panel,
-      surfaceContainer: HsColors.panel,
-      surfaceContainerHigh: HsColors.raised,
-      surfaceContainerHighest: HsColors.raised,
+      primaryContainer: HsColors.sandWash,
+      onPrimaryContainer: HsColors.text,
+      secondary: HsColors.soft,
+      onSecondary: HsColors.ground,
+      surface: HsColors.ground,
+      onSurface: HsColors.text,
+      onSurfaceVariant: HsColors.soft,
+      surfaceContainerLowest: HsColors.ground,
+      surfaceContainerLow: HsColors.lift,
+      surfaceContainer: HsColors.lift,
+      surfaceContainerHigh: HsColors.lift2,
+      surfaceContainerHighest: HsColors.lift2,
       surfaceTint: noColor,
       shadow: noColor,
       scrim: HsColors.scrimBase,
       outline: HsColors.controlOutline,
-      outlineVariant: HsColors.rule,
+      outlineVariant: HsColors.line,
       error: HsStatus.danger,
-      onError: HsColors.canvas,
+      onError: HsColors.ground,
     ),
     textTheme: text,
     iconTheme: const IconThemeData(
@@ -88,15 +93,15 @@ ThemeData buildHouseTheme({Color? accent}) {
       size: HsHeader.iconSize,
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: HsColors.canvas,
+      backgroundColor: HsColors.ground,
       elevation: hsElevation,
       scrolledUnderElevation: hsElevation,
       surfaceTintColor: noColor,
       shadowColor: noColor,
-      titleTextStyle: HsType.pushedTitle,
+      titleTextStyle: HsType.name,
     ),
     cardTheme: const CardThemeData(
-      color: HsColors.panel,
+      color: HsColors.lift,
       elevation: hsElevation,
       shadowColor: noColor,
       surfaceTintColor: noColor,
@@ -109,37 +114,38 @@ ThemeData buildHouseTheme({Color? accent}) {
       floatingLabelStyle: HsField.labelStyle,
       hintStyle: HsType.supporting,
       errorStyle: HsType.supporting.copyWith(color: HsField.error),
+      filled: true,
       fillColor: HsField.fill,
       border: fieldBorder(HsField.outline),
       enabledBorder: fieldBorder(HsField.outline),
-      disabledBorder: fieldBorder(HsColors.rule),
+      disabledBorder: fieldBorder(HsField.outline),
       focusedBorder: fieldBorder(primary, HsField.focusOutlineWidth),
       errorBorder: fieldBorder(HsField.error),
       focusedErrorBorder: fieldBorder(HsField.error, HsField.focusOutlineWidth),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: HsSpace.titleToContent,
-        vertical: HsSpace.panelPadding,
+        vertical: HsSpace.titleToContent,
       ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: HsUnselected.fill,
       selectedColor: HsSelected.fill,
-      disabledColor: HsColors.raised,
+      disabledColor: HsColors.lift2,
       color: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) return HsColors.raised;
+        if (states.contains(WidgetState.disabled)) return HsColors.lift2;
         return states.contains(WidgetState.selected)
             ? HsSelected.fill
             : HsUnselected.fill;
       }),
       side: WidgetStateBorderSide.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? BorderSide(color: primary, width: HsSelected.outlineWidth)
+            ? BorderSide(color: chosen, width: HsSelected.outlineWidth)
             : const BorderSide(
                 color: HsUnselected.outline,
                 width: HsUnselected.outlineWidth,
               ),
       ),
-      labelStyle: HsType.label.copyWith(
+      labelStyle: HsType.body.copyWith(
         color: WidgetStateColor.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) return disabled;
           return states.contains(WidgetState.selected)
@@ -148,7 +154,7 @@ ThemeData buildHouseTheme({Color? accent}) {
         }),
       ),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(HsRadius.chip)),
+        borderRadius: BorderRadius.all(Radius.circular(HsRadius.word)),
       ),
       showCheckmark: false,
       elevation: hsElevation,
@@ -163,9 +169,9 @@ ThemeData buildHouseTheme({Color? accent}) {
             : HsSwitch.offTrack,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) return HsColors.rule;
+        if (states.contains(WidgetState.disabled)) return HsColors.line;
         return states.contains(WidgetState.selected)
-            ? primary
+            ? chosen
             : HsSwitch.offOutline;
       }),
       trackOutlineWidth: WidgetStateProperty.resolveWith(
@@ -196,7 +202,7 @@ ThemeData buildHouseTheme({Color? accent}) {
       style: FilledButton.styleFrom(
         backgroundColor: primary,
         foregroundColor: onPrimary,
-        disabledBackgroundColor: HsColors.raised,
+        disabledBackgroundColor: HsColors.lift2,
         disabledForegroundColor: disabled,
         minimumSize: minimum,
         elevation: hsElevation,
@@ -207,8 +213,8 @@ ThemeData buildHouseTheme({Color? accent}) {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: HsColors.raised,
-        foregroundColor: HsColors.textPrimary,
+        backgroundColor: HsColors.lift2,
+        foregroundColor: HsColors.text,
         disabledForegroundColor: disabled,
         minimumSize: minimum,
         elevation: hsElevation,
@@ -217,16 +223,15 @@ ThemeData buildHouseTheme({Color? accent}) {
         shape: control,
       ),
     ),
+    // A quiet button is a lifted shape. No line, despite Material's name.
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: HsColors.textPrimary,
+        backgroundColor: HsColors.lift,
+        foregroundColor: HsColors.text,
         disabledForegroundColor: disabled,
         minimumSize: minimum,
         textStyle: HsType.label,
-        side: const BorderSide(
-          color: HsColors.controlOutline,
-          width: HsStroke.outline,
-        ),
+        side: BorderSide.none,
         shape: control,
       ),
     ),
@@ -243,22 +248,21 @@ ThemeData buildHouseTheme({Color? accent}) {
       style: IconButton.styleFrom(minimumSize: minimum),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: HsColors.panel,
+      backgroundColor: HsColors.lift,
       modalBarrierColor: HsColors.scrim,
-      modalBackgroundColor: HsColors.panel,
+      modalBackgroundColor: HsColors.lift,
       surfaceTintColor: noColor,
       elevation: hsElevation,
       modalElevation: hsElevation,
       shadowColor: noColor,
       shape: RoundedRectangleBorder(
-        side: rule,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(HsRadius.sheet),
         ),
       ),
     ),
     dialogTheme: const DialogThemeData(
-      backgroundColor: HsColors.panel,
+      backgroundColor: HsColors.lift,
       surfaceTintColor: noColor,
       shadowColor: noColor,
       barrierColor: HsColors.scrim,
@@ -275,15 +279,15 @@ ThemeData buildHouseTheme({Color? accent}) {
         HsLayout.pageMargin,
         HsSpace.relatedLines,
       ),
-      backgroundColor: HsColors.raised,
+      backgroundColor: HsColors.lift2,
       contentTextStyle: HsType.body,
       actionTextColor: primary,
       disabledActionTextColor: disabled,
       elevation: hsElevation,
-      shape: control.copyWith(side: rule),
+      shape: control,
     ),
     dividerTheme: const DividerThemeData(
-      color: HsColors.rule,
+      color: HsColors.line,
       thickness: HsStroke.rule,
       space: HsStroke.rule,
     ),
@@ -291,17 +295,17 @@ ThemeData buildHouseTheme({Color? accent}) {
       color: HsProgress.fill,
       linearMinHeight: HsProgress.height,
       linearTrackColor: HsProgress.track,
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(HsProgress.radius)),
     ),
     tooltipTheme: const TooltipThemeData(
       textStyle: HsType.caption,
       decoration: BoxDecoration(
-        color: HsColors.raised,
-        borderRadius: BorderRadius.all(Radius.circular(HsRadius.chip)),
+        color: HsColors.lift2,
+        borderRadius: BorderRadius.all(Radius.circular(HsRadius.word)),
       ),
     ),
     popupMenuTheme: const PopupMenuThemeData(
-      color: HsColors.panel,
+      color: HsColors.lift,
       elevation: hsElevation,
       shadowColor: noColor,
       surfaceTintColor: noColor,
