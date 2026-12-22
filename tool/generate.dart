@@ -36,12 +36,7 @@ String _dart(Tokens tokens) {
 
 import 'package:flutter/material.dart';
 ''');
-
-  void group(String name, void Function() writeFields) {
-    out.writeln('\nabstract final class Hs$name {');
-    writeFields();
-    out.writeln('}');
-  }
+  final aliases = tokens['aliases'] as Tokens;
 
   void field(String name, String value, {String? type}) {
     final declaration = type == null ? 'const' : 'const $type';
@@ -53,25 +48,37 @@ import 'package:flutter/material.dart';
     }
   }
 
+  void group(String name, String key, void Function() writeFields) {
+    out.writeln('\nabstract final class Hs$name {');
+    writeFields();
+    final old = aliases[key] as Tokens?;
+    if (old != null) {
+      out.writeln('\n  // Names from version 1.');
+      for (final entry in old.entries) {
+        field(entry.key, entry.value as String);
+      }
+    }
+    out.writeln('}');
+  }
+
   String color(String hex) => 'Color(0xFF${hex.substring(1).toUpperCase()})';
 
   String reference(String name) {
+    if (name.startsWith('#')) return color(name);
     if (name == 'none') return 'Colors.transparent';
     if (name.startsWith('status.')) return 'HsStatus.${name.split('.').last}';
     return 'HsColors.$name';
   }
 
-  void palette(Tokens values) {
+  void colors(Tokens values) {
     for (final entry in values.entries) {
       final value = entry.value;
-      if (value is String && value.startsWith('#')) {
-        field(entry.key, color(value));
-      }
+      if (value is String) field(entry.key, reference(value));
     }
   }
 
-  group('Colors', () {
-    palette(tokens['color'] as Tokens);
+  group('Colors', 'color', () {
+    colors(tokens['color'] as Tokens);
     final scrim = tokens['color']['scrim'] as Tokens;
     final alpha = ((scrim['opacity'] as num) * 255).round();
     field('scrimBase', color(scrim['color'] as String));
@@ -82,38 +89,61 @@ import 'package:flutter/material.dart';
           '${(scrim['color'] as String).substring(1).toUpperCase()})',
     );
   });
-  group('Status', () => palette(tokens['status'] as Tokens));
-  group('Chart', () {
+  group('Status', 'status', () => colors(tokens['status'] as Tokens));
+  group('Chart', 'chart', () {
     final chart = tokens['chart'] as Tokens;
     final series = (chart['series'] as List).cast<String>();
-    field(
-      'series',
-      '<Color>[\n${series.map((hex) => '    ${color(hex)},\n').join()}  ]',
-    );
-    palette(chart);
-    field('gridlinesMax', '${chart['gridlinesMax']}');
-    field('lineWidth', '${chart['lineWidth']}', type: 'double');
-    field('barShape', _string(chart['barShape']));
-    field('areaFill', '${chart['areaFill']}');
+    field('series', '<Color>[${series.map(reference).join(', ')}]');
+    for (final entry in chart.entries) {
+      switch (entry.value) {
+        case String() when entry.key == 'barShape':
+          field(entry.key, _string(entry.value));
+        case final String value:
+          field(entry.key, reference(value));
+        case final num value:
+          final whole = entry.key == 'gridlinesMax';
+          field(entry.key, '$value', type: whole ? 'int' : 'double');
+        case final bool value:
+          field(entry.key, '$value');
+      }
+    }
     field('missingFill', reference(chart['missing']['fill'] as String));
     field('missingOutline', reference(chart['missing']['outline'] as String));
   });
-  group('Type', () {
+  group('Type', 'type', () {
     final face = tokens['typeface'] as Tokens;
+    final optical = face['opticalSize'] as Tokens;
     field('family', _string(face['family']));
+    field('readingFamily', _string(tokens['readingTypeface']['family']));
     field('letterSpacing', '${face['letterSpacing']}', type: 'double');
+    field('opticalSizeMin', '${optical['min']}', type: 'double');
+    field('opticalSizeMax', '${optical['max']}', type: 'double');
     for (final entry in (tokens['type'] as Tokens).entries) {
       final style = entry.value as Tokens;
+      final size = style['size'] as num;
+      final design = size.clamp(optical['min'] as num, optical['max'] as num);
+      final reading = style['face'] == 'reading';
+      final tracking = style['tracking'] as num?;
+      final spacing = tracking == null
+          ? 'letterSpacing'
+          : (tracking * size).toStringAsFixed(3);
+      // The reading face has no optical sizes. Its figures already line up.
+      final figures = reading
+          ? ''
+          : '''
+    fontFeatures: [FontFeature.tabularFigures()],
+    fontVariations: [FontVariation.opticalSize($design)],
+''';
       out.write('''
   static const ${entry.key} = TextStyle(
-    fontFamily: family,
+    fontFamily: ${reading ? 'readingFamily' : 'family'},
     package: 'house_style',
-    fontSize: ${style['size']},
-    height: ${style['lineHeight']} / ${style['size']},
+    fontSize: $size,
+    height: ${style['lineHeight']} / $size,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w${style['weight']},
-    letterSpacing: letterSpacing,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.${style['color'] ?? 'textPrimary'},
+    letterSpacing: $spacing,
+$figures    color: HsColors.${style['color'] ?? 'text'},
   );
 ''');
     }
@@ -124,8 +154,9 @@ import 'package:flutter/material.dart';
     ('Radius', 'radius'),
     ('Stroke', 'stroke'),
     ('A11y', 'accessibility'),
+    ('Opening', 'opening'),
   ]) {
-    group(name, () {
+    group(name, key, () {
       for (final entry in (tokens[key] as Tokens).entries) {
         final value = entry.value;
         if (value is List) {
@@ -136,7 +167,7 @@ import 'package:flutter/material.dart';
       }
     });
   }
-  group('Motion', () {
+  group('Motion', 'motion', () {
     for (final entry in (tokens['motion'] as Tokens).entries) {
       final value = entry.value;
       if (value is int) field(entry.key, 'Duration(milliseconds: $value)');
@@ -148,8 +179,11 @@ import 'package:flutter/material.dart';
     }
   });
   for (final (name, key) in [
+    ('Dot', 'dot'),
     ('Bar', 'bar'),
     ('Rail', 'rail'),
+    ('MainButton', 'mainButton'),
+    ('Split', 'split'),
     ('Header', 'header'),
     ('Selected', 'selected'),
     ('Unselected', 'unselected'),
@@ -158,15 +192,12 @@ import 'package:flutter/material.dart';
     ('Field', 'field'),
     ('Progress', 'progress'),
   ]) {
-    group(name, () {
+    group(name, key, () {
       for (final entry in (tokens[key] as Tokens).entries) {
         final value = entry.value;
         switch (value) {
           case num():
-            final type = switch (entry.key) {
-              'labelWeight' || 'maxIconActions' => 'int',
-              _ => 'double',
-            };
+            final type = entry.key == 'maxIconActions' ? 'int' : 'double';
             field(entry.key, '$value', type: type);
           case bool():
             field(entry.key, '$value');
@@ -176,7 +207,7 @@ import 'package:flutter/material.dart';
             field(entry.key, 'HsRadius.$value');
           case String() when value == 'chart.series[0]':
             out.writeln('  static Color get fill => HsChart.series.first;');
-          case String() when entry.key != 'pill':
+          case String():
             field(entry.key, reference(value));
           case List():
             field(
@@ -187,7 +218,7 @@ import 'package:flutter/material.dart';
       }
     });
   }
-  group('Format', () {
+  group('Format', 'format', () {
     for (final entry in (tokens['format'] as Tokens).entries) {
       final value = entry.value;
       if (value is String) field(entry.key, _string(value));
@@ -215,11 +246,13 @@ String _css(Tokens tokens) {
 :root {
 ''');
   final colors = (tokens['color'] as Tokens).keys.toSet();
-  const nonDimensions = {
-    'color-scrim-opacity',
+  // Everything else that is a number is a length, or a time under motion.
+  const plainNumbers = {
     'chart-gridlines-max',
     'typeface-weights',
-    'bar-label-weight',
+    'reading-typeface-weights',
+    'split-main-flex',
+    'opening-letter-scale',
     'header-max-icon-actions',
     'accessibility-min-text-contrast',
     'accessibility-max-text-scale-without-clipping',
@@ -228,18 +261,24 @@ String _css(Tokens tokens) {
   String value(String name, Object item) {
     if (item is bool) return item ? '1' : '0';
     if (item is num) {
-      if (nonDimensions.contains(name) || name.endsWith('-weight'))
+      if (plainNumbers.contains(name) ||
+          name.endsWith('-weight') ||
+          name.endsWith('-opacity')) {
         return '$item';
+      }
+      if (name.endsWith('-tracking')) return '${item}em';
       return '$item${name.startsWith('motion-') ? 'ms' : 'px'}';
     }
-    if (item is List)
+    if (item is List) {
       return item.map((part) => value(name, part as Object)).join(', ');
+    }
     final string = item as String;
     if (string.startsWith('#')) return string;
-    if (name == 'field-radius') return 'var(--radius-${_kebab(string)})';
+    if (name.endsWith('-radius')) return 'var(--radius-${_kebab(string)})';
     if (colors.contains(string)) return 'var(--color-${_kebab(string)})';
-    if (string.startsWith('status.'))
+    if (string.startsWith('status.')) {
       return 'var(--status-${string.split('.').last})';
+    }
     if (string == 'chart.series[0]') return 'var(--chart-series-0)';
     if (string == 'none') return 'none';
     return jsonEncode(string);
@@ -248,6 +287,8 @@ String _css(Tokens tokens) {
   void write(String name, Object item) {
     if (item is Tokens) {
       for (final entry in item.entries) {
+        // Prose for people, not for a style sheet.
+        if (const {'use', 'note', 'licence'}.contains(entry.key)) continue;
         write('$name-${_kebab(entry.key)}', entry.value as Object);
       }
       return;
@@ -257,30 +298,44 @@ String _css(Tokens tokens) {
       return;
     }
     if (name == 'chart-series') {
-      final series = item as List;
+      final series = (item as List).cast<String>();
       for (final (index, color) in series.indexed) {
-        out.writeln('  --$name-$index: $color;');
+        out.writeln('  --$name-$index: ${value(name, color)};');
       }
+      return;
     }
     out.writeln('  --$name: ${value(name, item)};');
   }
 
   for (final entry in tokens.entries) {
-    if (const {
-      '\$schema',
-      'name',
-      'version',
-      'description',
-    }.contains(entry.key)) {
-      continue;
+    switch (entry.key) {
+      case r'$schema' || 'name' || 'version' || 'description' || 'aliases':
+        continue;
+      case 'elevation':
+        out.writeln('  --elevation: ${entry.value};');
+      case 'format':
+        final format = Map.of(entry.value as Tokens)..remove('examples');
+        write(entry.key, format);
+      default:
+        write(_kebab(entry.key), entry.value as Object);
     }
-    if (entry.key == 'elevation') {
-      out.writeln('  --elevation: ${entry.value};');
-    } else if (entry.key == 'format') {
-      final format = Map.of(entry.value as Tokens)..remove('examples');
-      write(entry.key, format);
-    } else {
-      write(_kebab(entry.key), entry.value as Object);
+  }
+  out.writeln('\n  /* Names from version 1. */');
+  for (final group in (tokens['aliases'] as Tokens).entries) {
+    for (final alias in (group.value as Tokens).entries) {
+      final old = _kebab(alias.key);
+      final now = _kebab(alias.value as String);
+      if (group.key == 'type') {
+        for (final part in const ['size', 'line-height', 'weight']) {
+          out.writeln('  --type-$old-$part: var(--type-$now-$part);');
+        }
+        continue;
+      }
+      final curves = (tokens['motion']['curves'] as Tokens).keys;
+      final prefix = curves.contains(alias.value) ? 'curves-' : '';
+      out.writeln(
+        '  --${group.key}-$prefix$old: var(--${group.key}-$prefix$now);',
+      );
     }
   }
   out.writeln('}');

@@ -3,42 +3,63 @@
 import 'package:flutter/material.dart';
 
 abstract final class HsColors {
-  static const canvas = Color(0xFF181A1C);
-  static const panel = Color(0xFF202325);
-  static const raised = Color(0xFF282C2E);
-  static const rule = Color(0xFF363B3D);
+  static const ground = Color(0xFF131517);
+  static const lift = Color(0xFF1C1F21);
+  static const lift2 = Color(0xFF262A2C);
+  static const line = Color(0xFF2C3033);
+  static const text = Color(0xFFEEEDE8);
+  static const soft = Color(0xFFB7BDC0);
+  static const quiet = Color(0xFF8F979B);
+  static const sand = Color(0xFFD9C590);
+  static const sandWash = Color(0xFF2E2C26);
+  static const sandLine = Color(0xFF8F8260);
+  static const onSand = Color(0xFF17181A);
+  static const sea = Color(0xFF9CCBDD);
+  static const seaLight = Color(0xFFDDF1F8);
+  static const seaWash = Color(0xFF1B2A31);
+  static const good = Color(0xFFA7BFB0);
+  static const care = Color(0xFFDDA88F);
   static const controlOutline = Color(0xFF72787C);
-  static const textPrimary = Color(0xFFEBEAE6);
-  static const textSecondary = Color(0xFFBEC5C7);
-  static const textMuted = Color(0xFFAAB1B3);
-  static const textDisabled = Color(0xFF92979A);
-  static const accent = Color(0xFFD4C18D);
-  static const onAccent = Color(0xFF181A1C);
-  static const accentWash = Color(0xFF2F2E2A);
-  static const focus = Color(0xFFD4C18D);
   static const scrimBase = Color(0xFF000000);
   static const double scrimOpacity = 0.7;
   static const scrim = Color(0xB3000000);
+
+  // Names from version 1.
+  static const canvas = ground;
+  static const panel = lift;
+  static const raised = lift2;
+  static const rule = line;
+  static const textPrimary = text;
+  static const textSecondary = soft;
+  static const textMuted = quiet;
+  static const textDisabled = quiet;
+  static const accent = sand;
+  static const onAccent = onSand;
+  static const accentWash = sandWash;
+  static const focus = sand;
 }
 
 abstract final class HsStatus {
-  static const success = Color(0xFFA7BFB0);
-  static const attention = Color(0xFFD4AA98);
-  static const danger = Color(0xFFD4AA98);
-  static const info = Color(0xFFABC1CD);
-  static const neutral = Color(0xFFAAB1B3);
+  static const success = HsColors.good;
+  static const attention = HsColors.care;
+  static const danger = HsColors.care;
+  static const info = HsColors.sea;
+  static const neutral = HsColors.quiet;
 }
 
 abstract final class HsChart {
-  static const series = <Color>[
-    Color(0xFFABC1CD),
-    Color(0xFFA7BFB0),
-    Color(0xFFD4AA98),
-  ];
-  static const reference = Color(0xFFBEC5C7);
-  static const gridline = Color(0xFF363B3D);
-  static const gridlinesMax = 4;
-  static const double lineWidth = 2;
+  static const series = <Color>[HsColors.sea, HsColors.good, HsColors.care];
+  static const reference = HsColors.soft;
+  static const gridline = HsColors.line;
+  static const int gridlinesMax = 4;
+  static const double lineWidth = 2.5;
+  static const double lineStartOpacity = 0.25;
+  static const band = HsColors.seaWash;
+  static const double bandRadius = 8;
+  static const now = HsColors.seaLight;
+  static const double nowRadius = 5;
+  static const double glowRadius = 20;
+  static const double glowOpacity = 0.55;
   static const barShape = "square";
   static const areaFill = false;
   static const missingFill = Colors.transparent;
@@ -47,107 +68,188 @@ abstract final class HsChart {
 
 abstract final class HsType {
   static const family = "DM Sans";
+  static const readingFamily = "STIX Two Text";
   static const double letterSpacing = 0;
+  static const double opticalSizeMin = 9;
+  static const double opticalSizeMax = 40;
+  static const name = TextStyle(
+    fontFamily: family,
+    package: 'house_style',
+    fontSize: 21,
+    height: 26 / 21,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.210,
+    fontFeatures: [FontFeature.tabularFigures()],
+    fontVariations: [FontVariation.opticalSize(21)],
+    color: HsColors.text,
+  );
+  static const displayLarge = TextStyle(
+    fontFamily: family,
+    package: 'house_style',
+    fontSize: 96,
+    height: 100 / 96,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w300,
+    letterSpacing: -4.320,
+    fontFeatures: [FontFeature.tabularFigures()],
+    fontVariations: [FontVariation.opticalSize(40)],
+    color: HsColors.text,
+  );
   static const display = TextStyle(
     fontFamily: family,
     package: 'house_style',
-    fontSize: 56,
-    height: 60 / 56,
-    fontWeight: FontWeight.w400,
-    letterSpacing: letterSpacing,
+    fontSize: 58,
+    height: 62 / 58,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w300,
+    letterSpacing: -1.740,
     fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
-  );
-  static const numeral = TextStyle(
-    fontFamily: family,
-    package: 'house_style',
-    fontSize: 22,
-    height: 28 / 22,
-    fontWeight: FontWeight.w500,
-    letterSpacing: letterSpacing,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
-  );
-  static const pageTitle = TextStyle(
-    fontFamily: family,
-    package: 'house_style',
-    fontSize: 24,
-    height: 30 / 24,
-    fontWeight: FontWeight.w600,
-    letterSpacing: letterSpacing,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
-  );
-  static const pushedTitle = TextStyle(
-    fontFamily: family,
-    package: 'house_style',
-    fontSize: 20,
-    height: 26 / 20,
-    fontWeight: FontWeight.w600,
-    letterSpacing: letterSpacing,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
+    fontVariations: [FontVariation.opticalSize(40)],
+    color: HsColors.text,
   );
   static const section = TextStyle(
     fontFamily: family,
     package: 'house_style',
     fontSize: 18,
     height: 24 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w600,
     letterSpacing: letterSpacing,
     fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
+    fontVariations: [FontVariation.opticalSize(18)],
+    color: HsColors.text,
+  );
+  static const lead = TextStyle(
+    fontFamily: family,
+    package: 'house_style',
+    fontSize: 17,
+    height: 24 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+    letterSpacing: letterSpacing,
+    fontFeatures: [FontFeature.tabularFigures()],
+    fontVariations: [FontVariation.opticalSize(17)],
+    color: HsColors.text,
   );
   static const body = TextStyle(
     fontFamily: family,
     package: 'house_style',
     fontSize: 16,
     height: 24 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
     letterSpacing: letterSpacing,
     fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
+    fontVariations: [FontVariation.opticalSize(16)],
+    color: HsColors.text,
   );
   static const label = TextStyle(
     fontFamily: family,
     package: 'house_style',
     fontSize: 16,
     height: 24 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w500,
     letterSpacing: letterSpacing,
     fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
+    fontVariations: [FontVariation.opticalSize(16)],
+    color: HsColors.text,
+  );
+  static const button = TextStyle(
+    fontFamily: family,
+    package: 'house_style',
+    fontSize: 17,
+    height: 22 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+    letterSpacing: letterSpacing,
+    fontFeatures: [FontFeature.tabularFigures()],
+    fontVariations: [FontVariation.opticalSize(17)],
+    color: HsColors.text,
+  );
+  static const word = TextStyle(
+    fontFamily: family,
+    package: 'house_style',
+    fontSize: 15,
+    height: 20 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w500,
+    letterSpacing: letterSpacing,
+    fontFeatures: [FontFeature.tabularFigures()],
+    fontVariations: [FontVariation.opticalSize(15)],
+    color: HsColors.quiet,
+  );
+  static const numeral = TextStyle(
+    fontFamily: family,
+    package: 'house_style',
+    fontSize: 18,
+    height: 24 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+    letterSpacing: letterSpacing,
+    fontFeatures: [FontFeature.tabularFigures()],
+    fontVariations: [FontVariation.opticalSize(18)],
+    color: HsColors.sea,
   );
   static const supporting = TextStyle(
     fontFamily: family,
     package: 'house_style',
-    fontSize: 14,
-    height: 20 / 14,
+    fontSize: 15,
+    height: 20 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
     letterSpacing: letterSpacing,
     fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textSecondary,
+    fontVariations: [FontVariation.opticalSize(15)],
+    color: HsColors.soft,
   );
   static const caption = TextStyle(
     fontFamily: family,
     package: 'house_style',
-    fontSize: 12,
-    height: 16 / 12,
-    fontWeight: FontWeight.w500,
-    letterSpacing: letterSpacing,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textMuted,
-  );
-  static const reading = TextStyle(
-    fontFamily: family,
-    package: 'house_style',
-    fontSize: 22,
-    height: 32 / 22,
+    fontSize: 13,
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
     letterSpacing: letterSpacing,
     fontFeatures: [FontFeature.tabularFigures()],
-    color: HsColors.textPrimary,
+    fontVariations: [FontVariation.opticalSize(13)],
+    color: HsColors.quiet,
   );
+  static const readingTitle = TextStyle(
+    fontFamily: readingFamily,
+    package: 'house_style',
+    fontSize: 27,
+    height: 37 / 27,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+    letterSpacing: letterSpacing,
+    color: HsColors.text,
+  );
+  static const readingStrong = TextStyle(
+    fontFamily: readingFamily,
+    package: 'house_style',
+    fontSize: 21,
+    height: 29 / 21,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+    letterSpacing: letterSpacing,
+    color: HsColors.text,
+  );
+  static const reading = TextStyle(
+    fontFamily: readingFamily,
+    package: 'house_style',
+    fontSize: 18,
+    height: 28 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+    letterSpacing: letterSpacing,
+    color: HsColors.text,
+  );
+
+  // Names from version 1.
+  static const pageTitle = name;
+  static const pushedTitle = name;
 }
 
 abstract final class HsSpace {
@@ -157,24 +259,36 @@ abstract final class HsSpace {
   static const double titleToContent = 16;
   static const double betweenSections = 32;
   static const double betweenTiles = 8;
-  static const double panelPadding = 16;
+  static const double objectPadding = 20;
+
+  // Names from version 1.
+  static const panelPadding = objectPadding;
 }
 
 abstract final class HsLayout {
-  static const double pageMargin = 20;
+  static const double pageMargin = 22;
   static const double pageMarginWide = 32;
   static const double wideFrom = 840;
-  static const double railFrom = 600;
-  static const double rowMinHeight = 56;
+  static const double sideFrom = 600;
+  static const double nameRowTop = 48;
+  static const double rowMinHeight = 48;
   static const double touchTarget = 48;
+
+  // Names from version 1.
+  static const railFrom = sideFrom;
 }
 
 abstract final class HsRadius {
-  static const double panel = 16;
-  static const double sheet = 16;
-  static const double control = 12;
-  static const double chip = 8;
+  static const double object = 22;
+  static const double sheet = 22;
+  static const double button = 22;
+  static const double word = 14;
   static const double full = 9999;
+
+  // Names from version 1.
+  static const panel = object;
+  static const control = word;
+  static const chip = word;
 }
 
 abstract final class HsStroke {
@@ -189,99 +303,146 @@ abstract final class HsA11y {
   static const double minTouchTarget = 48;
   static const double minTextContrast = 4.5;
   static const double maxTextScaleWithoutClipping = 2.0;
-  static const double smallestTextSize = 12;
+  static const double smallestTextSize = 13;
+}
+
+abstract final class HsOpening {
+  static const double letterScale = 4.4;
+  static const double rise = 10;
 }
 
 abstract final class HsMotion {
   static const fast = Duration(milliseconds: 120);
-  static const base = Duration(milliseconds: 200);
-  static const slow = Duration(milliseconds: 280);
-  static const page = Duration(milliseconds: 200);
-  static const standard = Cubic(0.2, 0, 0, 1);
-  static const decelerate = Cubic(0, 0, 0, 1);
-  static const accelerate = Cubic(0.3, 0, 1, 1);
+  static const base = Duration(milliseconds: 220);
+  static const slow = Duration(milliseconds: 320);
+  static const opening = Duration(milliseconds: 460);
+  static const draw = Duration(milliseconds: 640);
+  static const breath = Duration(milliseconds: 2400);
+  static const standard = Cubic(0.16, 1, 0.3, 1);
+
+  // Names from version 1.
+  static const page = base;
+  static const decelerate = standard;
+  static const accelerate = standard;
+}
+
+abstract final class HsDot {
+  static const double size = 6;
+  static const double gap = 2.5;
+  static const still = HsColors.sand;
+  static const working = HsColors.sand;
+  static const needsYou = HsColors.care;
+  static const double ringRadius = 7.2;
+  static const double ringOpacity = 0.16;
+  static const double glowRadius = 7.8;
+  static const double glowBlur = 13.2;
+  static const double glowOpacity = 0.28;
 }
 
 abstract final class HsBar {
-  static const double height = 72;
-  static const background = HsColors.canvas;
-  static const topRule = HsColors.rule;
-  static const double pillWidth = 64;
-  static const double pillHeight = 32;
-  static const pillColor = HsColors.accentWash;
-  static const selectedIcon = HsColors.accent;
-  static const selectedLabel = HsColors.accent;
-  static const unselectedIcon = HsColors.textSecondary;
-  static const unselectedLabel = HsColors.textSecondary;
-  static const labelStyle = HsType.caption;
-  static const int labelWeight = 500;
-  static const labelsAlwaysShown = true;
+  static const double height = 84;
+  static const double wordHeight = 56;
+  static const double gestureArea = 28;
+  static const background = HsColors.ground;
+  static const line = HsColors.line;
+  static const double lineInset = 22;
+  static const double markLength = 28;
+  static const double markThickness = 2;
+  static const mark = HsColors.sand;
+  static const current = HsColors.text;
+  static const other = HsColors.quiet;
+  static const wordStyle = HsType.word;
 }
 
 abstract final class HsRail {
-  static const background = HsColors.canvas;
-  static const sideRule = HsColors.rule;
-  static const titleStyle = HsType.section;
-  static const settingsAtBottom = true;
-  static const double width = 80;
+  static const double width = 112;
+  static const double wordHeight = 48;
+  static const background = HsColors.ground;
+  static const line = HsColors.line;
+  static const titleStyle = HsType.name;
+}
+
+abstract final class HsMainButton {
+  static const double height = 62;
+  static const radius = HsRadius.button;
+  static const double side = 22;
+  static const double fromBottom = 100;
+  static const double gap = 16;
+  static const double maxWidth = 560;
+  static const fill = HsColors.sand;
+  static const label = HsColors.onSand;
+  static const labelStyle = HsType.button;
+  static const disabledFill = HsColors.lift2;
+  static const disabledLabel = HsColors.quiet;
+  static const underLabel = HsColors.soft;
+  static const double underFromBottom = 36;
+}
+
+abstract final class HsSplit {
+  static const fill = HsColors.lift;
+  static const pressed = HsColors.lift2;
+  static const label = HsColors.soft;
+  static const labelStyle = HsType.label;
+  static const double mainFlex = 1.7;
 }
 
 abstract final class HsHeader {
-  static const titleStyle = HsType.pageTitle;
+  static const titleStyle = HsType.name;
   static const contextStyle = HsType.supporting;
   static const int maxIconActions = 2;
   static const double iconSize = 24;
-  static const iconColor = HsColors.textSecondary;
+  static const iconColor = HsColors.soft;
   static const scrollsWithPage = true;
   static const fill = Colors.transparent;
 }
 
 abstract final class HsSelected {
-  static const fill = HsColors.accentWash;
-  static const outline = HsColors.accent;
+  static const fill = HsColors.sandWash;
+  static const outline = HsColors.sandLine;
   static const double outlineWidth = 1.5;
-  static const label = HsColors.textPrimary;
+  static const label = HsColors.text;
 }
 
 abstract final class HsUnselected {
-  static const fill = Colors.transparent;
-  static const outline = HsColors.rule;
+  static const fill = HsColors.lift;
+  static const outline = Colors.transparent;
   static const double outlineWidth = 1;
-  static const label = HsColors.textSecondary;
+  static const label = HsColors.soft;
 }
 
 abstract final class HsSwitch {
-  static const onTrack = HsColors.accentWash;
-  static const onOutline = HsColors.accent;
+  static const onTrack = HsColors.sandWash;
+  static const onOutline = HsColors.sandLine;
   static const double onOutlineWidth = 1.5;
-  static const onThumb = HsColors.accent;
+  static const onThumb = HsColors.sand;
   static const offTrack = Colors.transparent;
   static const offOutline = HsColors.controlOutline;
-  static const offThumb = HsColors.textSecondary;
+  static const offThumb = HsColors.soft;
 }
 
 abstract final class HsSlider {
   static const double activeWidth = 2;
-  static const active = HsColors.accent;
-  static const inactive = HsColors.rule;
-  static const thumb = HsColors.accent;
+  static const active = HsColors.sand;
+  static const inactive = HsColors.line;
+  static const thumb = HsColors.sand;
 }
 
 abstract final class HsField {
   static const double height = 56;
-  static const radius = HsRadius.control;
-  static const fill = Colors.transparent;
-  static const fillInPanel = HsColors.raised;
-  static const outline = HsColors.controlOutline;
-  static const focusOutline = HsColors.accent;
+  static const radius = HsRadius.word;
+  static const fill = HsColors.lift;
+  static const fillInPanel = HsColors.lift2;
+  static const outline = Colors.transparent;
+  static const focusOutline = HsColors.sand;
   static const double focusOutlineWidth = 1.5;
   static const error = HsStatus.danger;
   static const labelStyle = HsType.supporting;
 }
 
 abstract final class HsProgress {
-  static const double height = 4;
-  static const track = HsColors.rule;
+  static const double height = 3;
+  static const double radius = 2;
+  static const track = HsColors.line;
   static Color get fill => HsChart.series.first;
   static const statusFill = <Color>[HsStatus.success, HsStatus.danger];
 }

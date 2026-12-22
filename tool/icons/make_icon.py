@@ -40,7 +40,8 @@ class Style:
     glyph_pattern: str
     font: Path
     background: str
-    foreground: str
+    letter: str
+    dot: str
     colors: dict[str, str]
 
     @property
@@ -52,25 +53,27 @@ class Style:
 def load_style():
     tokens = json.loads((ROOT / "tokens.json").read_text(encoding="utf-8"))
     icon = tokens["launcherIcon"]
-    typeface = tokens["typeface"]
-    family, weight = icon["glyphFont"].rsplit(" ", 1)
-    if family != typeface["family"]:
-        raise ValueError(f"No bundled launcher font for {family}.")
+    if icon["glyphFont"] != "DM Sans 600":
+        raise ValueError(f"No bundled launcher font for {icon['glyphFont']}.")
     colors = tokens["color"]
     return Style(
         canvas=icon["canvasDp"],
         safe_zone=icon["safeZoneDp"],
         cap_height=icon["capHeightDp"],
         glyph_pattern=icon["glyph"],
-        font=ROOT / "icons" / typeface["files"][weight],
+        font=ROOT / "icons/fonts/DMSans-SemiBold.ttf",
         background=colors[icon["background"]],
-        foreground=colors[icon["glyphColor"]],
-        colors={name: colors[name] for name in ("raised", "textPrimary", "textSecondary")},
+        letter=colors[icon["letterColor"]],
+        dot=colors[icon["dotColor"]],
+        colors={name: colors[name] for name in ("lift2", "text", "soft")},
     )
 
 
 def outline(initial, style, font):
-    """Lay out the letter and period with the font's own side bearings."""
+    """Lay out the letter and period with the font's own side bearings.
+
+    Returns one path for each, so they can take their own colours.
+    """
     initial = initial.upper()
     if len(initial) != 1 or not initial.isalpha():
         raise ValueError("Pass one letter as the app initial.")
@@ -107,11 +110,13 @@ def outline(initial, style, font):
     if extent * scale > style.safe_zone / 2:
         raise ValueError(f"{text!r} is too wide or tall for the launcher safe zone.")
 
-    path = SVGPathPen(glyphs, ntos=coordinate)
+    paths = []
     for glyph, offset in positioned_glyphs:
+        path = SVGPathPen(glyphs, ntos=coordinate)
         transform = (scale, 0, 0, -scale, half + (offset - center_x) * scale, half + center_y * scale)
         glyph.draw(TransformPen(path, transform))
-    return path.getCommands()
+        paths.append(path.getCommands())
+    return paths
 
 
 def coordinate(value):
@@ -125,13 +130,17 @@ def svg(width, height, body):
     )
 
 
-def vector(style, path, fill):
+def vector(style, paths, fills):
     size = style.canvas
+    body = "".join(
+        f'    <path android:fillColor="{fill}" android:pathData="{path}" />\n'
+        for path, fill in zip(paths, fills)
+    )
     return (
         f'{XML_HEADER}<vector xmlns:android="{ANDROID_NS}"\n'
         f'    android:width="{size}dp" android:height="{size}dp"\n'
         f'    android:viewportWidth="{size}" android:viewportHeight="{size}">\n'
-        f'    <path android:fillColor="{fill}" android:pathData="{path}" />\n'
+        f'{body}'
         '</vector>\n'
     )
 
@@ -141,17 +150,21 @@ def write_text(path, content):
     path.write_text(content, encoding="utf-8", newline="\n")
 
 
-def artwork(style, path, size, shape, viewport, x=0, y=0, palette=None):
-    background, foreground = palette or (style.background, style.foreground)
+def artwork(style, paths, size, shape, viewport, x=0, y=0, palette=None):
+    background, *inks = palette or (style.background, style.letter, style.dot)
     offset = coordinate((viewport - style.canvas) / 2)
     scale = coordinate(100 / viewport)
     mask_id = f"mask-{x}-{y}"
+    transform = f"scale({scale}) translate({offset} {offset})"
+    glyphs = "".join(
+        f'<path d="{path}" fill="{ink}" transform="{transform}"/>' for path, ink in zip(paths, inks)
+    )
     return (
         f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 100 100">'
         f'<clipPath id="{mask_id}">{MASKS[shape]}</clipPath>'
         f'<g clip-path="url(#{mask_id})">'
         f'<rect width="100" height="100" fill="{background}"/>'
-        f'<path d="{path}" fill="{foreground}" transform="scale({scale}) translate({offset} {offset})"/>'
+        f'{glyphs}'
         '</g></svg>'
     )
 
@@ -172,11 +185,12 @@ def render_png(path, document, *, play_store=False):
 
 
 def generate_icon(initial, output, style, font):
-    path = outline(initial, style, font)
+    paths = outline(initial, style, font)
     canvas = style.canvas
-    for layer, fill in (("foreground", style.foreground), ("monochrome", MONOCHROME)):
-        write_text(output / f"{layer}.svg", svg(canvas, canvas, f'<path fill="{fill}" d="{path}"/>'))
-        write_text(output / f"android/drawable/ic_launcher_{layer}.xml", vector(style, path, fill))
+    for layer, fills in (("foreground", (style.letter, style.dot)), ("monochrome", (MONOCHROME, MONOCHROME))):
+        body = "\n".join(f'<path fill="{fill}" d="{path}"/>' for path, fill in zip(paths, fills))
+        write_text(output / f"{layer}.svg", svg(canvas, canvas, body))
+        write_text(output / f"android/drawable/ic_launcher_{layer}.xml", vector(style, paths, fills))
     background = f'<rect width="{canvas}" height="{canvas}" fill="{style.background}"/>'
     write_text(output / "background.svg", svg(canvas, canvas, background))
 
@@ -197,7 +211,7 @@ def generate_icon(initial, output, style, font):
     for name, shape in (("ic_launcher", "square"), ("ic_launcher_round", "circle")):
         write_text(android / f"mipmap-anydpi-v26/{name}.xml", adaptive)
         for density, size in LEGACY_SIZES.items():
-            body = artwork(style, path, size, shape, style.launcher_viewport)
+            body = artwork(style, paths, size, shape, style.launcher_viewport)
             render_png(android / f"mipmap-{density}/{name}.png", svg(size, size, body))
 
     for filename, size, viewport in (
@@ -206,7 +220,7 @@ def generate_icon(initial, output, style, font):
         ("web/icon-maskable-512.png", 512, canvas),
         ("play-store/icon-512.png", 512, style.launcher_viewport),
     ):
-        body = artwork(style, path, size, "square", viewport)
+        body = artwork(style, paths, size, "square", viewport)
         render_png(output / filename, svg(size, size, body), play_store=filename.startswith("play-store/"))
 
 
@@ -226,36 +240,36 @@ def label(font, text, x, y, size, fill, centered=False):
 
 
 def generate_preview(initials, output, style, font):
-    paths = [outline(initial, style, font) for initial in initials]
+    icons = [outline(initial, style, font) for initial in initials]
     colors = style.colors
-    width, height = 200 + max(224, len(paths) * 112) * 3, 559
+    width, height = 200 + max(224, len(icons) * 112) * 3, 559
     columns = [(width - 200) / 6 * (2 * index + 1) + 176 for index in range(3)]
     sheet = [
-        f'<rect width="{width}" height="{height}" fill="{colors["raised"]}"/>',
-        label(font, "Launcher icons", 32, 45, 26, colors["textPrimary"]),
+        f'<rect width="{width}" height="{height}" fill="{colors["lift2"]}"/>',
+        label(font, "Launcher icons", 32, 45, 26, colors["text"]),
     ]
 
     def sample_row(size, shape, center, y, palette=None):
-        span = len(paths) * size + (len(paths) - 1) * 14
-        for index, path in enumerate(paths):
+        span = len(icons) * size + (len(icons) - 1) * 14
+        for index, paths in enumerate(icons):
             x = center - span / 2 + index * (size + 14)
-            sheet.append(artwork(style, path, size, shape, style.launcher_viewport, x, y, palette))
+            sheet.append(artwork(style, paths, size, shape, style.launcher_viewport, x, y, palette))
 
     for center, size in zip(columns, (48, 64, 96)):
-        sheet.append(label(font, f"{size} dp", center, 83, 15, colors["textSecondary"], centered=True))
+        sheet.append(label(font, f"{size} dp", center, 83, 15, colors["soft"], centered=True))
     for index, shape in enumerate(("circle", "squircle", "square")):
         y = 146 + index * 111
-        sheet.append(label(font, shape.capitalize(), 32, y + 5, 15, colors["textSecondary"]))
+        sheet.append(label(font, shape.capitalize(), 32, y + 5, 15, colors["soft"]))
         for center, size in zip(columns, (48, 64, 96)):
             sample_row(size, shape, center, y - size // 2)
 
-    sheet.append(label(font, "Themed", 32, 480, 15, colors["textSecondary"]))
+    sheet.append(label(font, "Themed", 32, 480, 15, colors["soft"]))
     for center, caption, palette in (
-        (columns[0], "Light on dark", (style.background, colors["textPrimary"])),
-        (columns[1], "Dark on light", (colors["textPrimary"], style.background)),
+        (columns[0], "Light on dark", (style.background, colors["text"], colors["text"])),
+        (columns[1], "Dark on light", (colors["text"], style.background, style.background)),
     ):
         sample_row(64, "circle", center, 443, palette)
-        sheet.append(label(font, caption, center, 530, 13, colors["textSecondary"], centered=True))
+        sheet.append(label(font, caption, center, 530, 13, colors["soft"], centered=True))
     render_png(output, svg(width, height, "\n".join(sheet)))
 
 

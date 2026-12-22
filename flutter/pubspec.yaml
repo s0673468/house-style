@@ -1,6 +1,6 @@
 name: house_style
 description: Shared design tokens, theme and Flutter widgets for the house style.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:
@@ -21,11 +21,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
+    # One variable file: weights 100 to 1000 and an optical size axis.
     - family: DM Sans
       fonts:
-        - asset: fonts/DMSans-Regular.ttf
-          weight: 400
-        - asset: fonts/DMSans-Medium.ttf
-          weight: 500
-        - asset: fonts/DMSans-SemiBold.ttf
-          weight: 600
+        - asset: fonts/DMSans.ttf
+  # The reading face is an asset, not a font entry, so an app that never sets
+  # reading text does not download it. See loadHouseReadingFont().
+  assets:
+    - fonts/STIXTwoText-Regular.ttf
+    - fonts/STIXTwoText-SemiBold.ttf
+    - fonts/STIXTwoText-Italic.ttf
