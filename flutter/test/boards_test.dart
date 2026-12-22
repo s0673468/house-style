@@ -64,6 +64,77 @@ void main() {
     expect(tester.takeException(), isNull);
     await savePicture(tester, boundary, 'flutter-study-unfolded');
   });
+
+  testWidgets('two pages, and a menu under its button', (tester) async {
+    setView(tester, 840, height: 780, top: 36, bottom: 24);
+    final boundary = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: boundary,
+        child: houseApp(home: const _TwoPages()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await savePicture(tester, boundary, 'flutter-wide');
+    await tester.tap(find.byType(HouseMoreButton));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await savePicture(tester, boundary, 'flutter-wide-menu');
+  });
+}
+
+class _TwoPages extends StatelessWidget {
+  const _TwoPages();
+
+  static Widget _page(String text, TextStyle style) => Padding(
+    padding: const EdgeInsets.all(HsLayout.pageMargin),
+    child: Text(text, style: style),
+  );
+
+  @override
+  Widget build(BuildContext context) => HouseFrame(
+    name: const HouseName('Recall'),
+    places: const ['Study', 'Read', 'Stats'],
+    current: 0,
+    onPlace: (_) {},
+    body: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: HsLayout.pageMargin),
+          child: HouseTopRow(
+            trailing: Builder(
+              builder: (button) => HouseMoreButton(
+                onPressed: () => showHouseSheet<void>(
+                  context,
+                  under: button,
+                  builder: (_) => const Column(
+                    children: [
+                      HouseRuledRow(title: 'Settings'),
+                      HouseRuledRow(title: 'Help'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: HouseTwoPages(
+            first: _page(
+              'Temperature: you raise it from 1 to 2. What happens to the '
+              'words a model picks?',
+              HsType.readingTitle,
+            ),
+            second: _page(
+              'They spread out, so unlikely words get picked more often.',
+              HsType.readingStrong,
+            ),
+            action: HouseMainButton(label: 'Show answer', onPressed: () {}),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PartsBoard extends StatelessWidget {
