@@ -142,6 +142,13 @@
   grid-area: page;
   padding: 0 var(--layout-page-margin) var(--space-between-sections);
 }
+/* Two of them in .h-pages stand side by side where there is room. */
+.h-pages {
+  grid-area: page;
+}
+.h-pages > .h-page {
+  grid-area: auto;
+}
 .h-dock {
   grid-area: dock;
   position: sticky;
@@ -611,6 +618,61 @@
   }
 }
 
+/* A sheet that is a popover opens under its button, and leaves the page in sight.
+   Open it with popovertarget, or with showPopover({ source: button }). */
+@supports (position-area: bottom span-right) {
+  @media (min-width: 600px) {
+    .h-sheet[popover] {
+      inset: 0;
+      margin: auto;
+      position-area: bottom span-right;
+      position-try-fallbacks:
+        flip-inline, flip-block, flip-block flip-inline, --h-from-left, --h-from-right;
+      width: var(--layout-menu-width);
+      padding: var(--space-object-padding) var(--layout-page-margin);
+      border-radius: var(--radius-sheet);
+    }
+  }
+  /* Too long for above and below: it scrolls. */
+  @position-try --h-from-left {
+    position-area: bottom span-right;
+    max-height: calc(100% - var(--space-title-to-content));
+  }
+  @position-try --h-from-right {
+    position-area: bottom span-left;
+    max-height: calc(100% - var(--space-title-to-content));
+  }
+}
+
+/* Two pages: 680px is --layout-two-pages-from, 35em keeps them for text that
+   still fits. The main action stands under the page it acts on: .h-second on
+   .h-foot, or .h-first. The other page keeps its full length. */
+@media (min-width: 680px) and (min-width: 35em) {
+  .h-pages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --between: linear-gradient(var(--color-line), var(--color-line)) no-repeat;
+    background: var(--between) calc(50% + var(--stroke-rule) / 2) 0 / var(--stroke-rule) 100%;
+  }
+  .h-dock:has(> :is(.h-first, .h-second)) {
+    background: none;
+    pointer-events: none;
+  }
+  .h-dock > * {
+    pointer-events: auto;
+  }
+  .h-frame .h-foot:is(.h-first, .h-second) {
+    --between: linear-gradient(var(--color-line), var(--color-line)) no-repeat;
+    --line: var(--stroke-rule) calc(100% - var(--bar-line-inset));
+    background: var(--between) 0 0 / var(--line), var(--color-ground);
+    margin-inline-start: 50%;
+  }
+  .h-frame .h-foot.h-first {
+    background-position: 100% 0;
+    margin-inline: 0 calc(50% - var(--stroke-rule));
+  }
+}
+
 /* Movement, only for those who want it. */
 @media (prefers-reduced-motion: no-preference) {
   .h-words > * {
@@ -637,6 +699,13 @@
   }
   .h-sheet:is([open], :popover-open) {
     animation: h-sheet var(--motion-slow) var(--motion-curves-standard);
+  }
+  @supports (position-area: bottom span-right) {
+    @media (min-width: 600px) {
+      .h-sheet:popover-open {
+        animation: h-light var(--motion-fast) var(--motion-curves-standard);
+      }
+    }
   }
 
   /* The opening. Put h-opens on the root for the first page of a visit only:

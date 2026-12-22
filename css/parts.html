@@ -22,10 +22,12 @@
       <span style="--first: .5em"><b>Journal</b><i></i></span>
       <span class="h-said">, working. Getting this morning’s entries.</span>
     </button>
-    <button class="h-more" aria-label="More"></button>
+    <button class="h-more" aria-label="More" popovertarget="more"></button>
   </header>
 
-  <main class="h-page">
+  <!-- One page is <main class="h-page">. Two that belong together: -->
+  <main class="h-pages">
+  <section class="h-page">
     <p class="h-supporting" style="margin-top: 14px">Readiness</p>
     <p class="h-number">88<small>/100</small></p>
     <p class="h-lead">A good day to push hard.</p>
@@ -58,7 +60,10 @@
       <button class="h-choice" aria-pressed="false"><span>Surf</span></button>
     </div>
 
-    <h2 class="h-section" style="margin: 32px 0 4px">Details</h2>
+  </section>
+
+  <section class="h-page">
+    <h2 class="h-section" style="margin: 0 0 4px">Details</h2>
     <div class="h-rows">
       <a class="h-row" href="#food"><span>Food</span><span>3 green, 2 yellow</span></a>
       <a class="h-row" href="#head"><span>Head</span><span>Not logged yet</span></a>
@@ -69,10 +74,11 @@
       <p class="h-reading" style="margin: 12px 0">Reading text is set in STIX Two Text.</p>
       <input class="h-field" aria-label="Your answer">
     </div>
+  </section>
   </main>
 
   <div class="h-dock">
-    <div class="h-foot">
+    <div class="h-foot h-second"><!-- of two pages it acts on the second -->
       <!-- One main button: <button class="h-main">Show answer</button>. Or in parts: -->
       <div class="h-split" role="group" aria-label="How well did you know it?">
         <button>Again</button><button>Hard</button><button data-main>Good</button><button>Easy</button>
@@ -89,6 +95,14 @@
 <div id="says" popover class="h-sheet">
   <p class="h-lead">Getting this morning’s entries.</p>
   <button class="h-main" popovertarget="says">Fine</button>
+</div>
+
+<!-- A menu is a sheet too. On a wide window both open under their button. -->
+<div id="more" popover class="h-sheet">
+  <div class="h-rows">
+    <a class="h-row" href="#settings"><span>Settings</span></a>
+    <a class="h-row" href="#help"><span>Help</span></a>
+  </div>
 </div>
 
 <script>
