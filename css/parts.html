@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" class="h-root">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, viewport-fit=cover">
+<meta name="theme-color" content="#131517">
+<title>Journal</title>
+<link rel="stylesheet" href="house.css">
+<script>
+  // The opening plays on the first page of a visit, never on the next ones.
+  if (!sessionStorage.opened) document.documentElement.classList.add('h-opens')
+  sessionStorage.opened = 1
+  // A touch ends it.
+  addEventListener('pointerdown', () => document.documentElement.classList.remove('h-opens'), { once: true })
+</script>
+
+<div class="h-frame">
+  <header class="h-top">
+    <!-- data-dot: leave it out when all is well, or "working", or "needs-you".
+         The words in .h-said say the same to a screen reader. Without a sentence
+         to show, use <h1 class="h-name"> instead of the button. -->
+    <button class="h-name" data-dot="working" popovertarget="says">
+      <span style="--first: .5em"><b>Journal</b><i></i></span>
+      <span class="h-said">, working. Getting this morning’s entries.</span>
+    </button>
+    <button class="h-more" aria-label="More"></button>
+  </header>
+
+  <main class="h-page">
+    <p class="h-supporting" style="margin-top: 14px">Readiness</p>
+    <p class="h-number">88<small>/100</small></p>
+    <p class="h-lead">A good day to push hard.</p>
+
+    <h2 class="h-section" style="margin: 32px 0 16px">Heart</h2>
+    <p class="h-number" style="--size: 58">58<small>ms, steady</small></p>
+    <!-- The line is drawn in its own units; preserveAspectRatio keeps the glow round. -->
+    <svg class="h-sea" viewBox="0 0 346 84" role="img" aria-label="HRV, 58 ms, steady">
+      <defs>
+        <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" x2="346">
+          <stop stop-color="var(--color-sea)" stop-opacity=".25" />
+          <stop offset="1" stop-color="var(--color-sea)" />
+        </linearGradient>
+        <radialGradient id="glow">
+          <stop stop-color="var(--color-sea)" stop-opacity=".55" />
+          <stop offset="1" stop-color="var(--color-sea)" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <rect class="band" y="21" width="346" height="42" rx="8" />
+      <path class="line" pathLength="1" stroke="url(#sea)" d="M0 39C27 32 43 31 67 40S113 66 142 52 186 27 220 37 266 53 293 47 319 36 326 32" />
+      <circle class="glow" cx="326" cy="32" r="20" fill="url(#glow)" />
+      <circle class="now" cx="326" cy="32" r="5" />
+    </svg>
+
+    <h2 class="h-section" style="margin: 32px 0 16px">What today is for</h2>
+    <div class="h-choices" role="group" aria-label="What today is for">
+      <button class="h-choice" aria-pressed="true"><span>Meditate</span></button>
+      <button class="h-choice" aria-pressed="false"><span>Code</span></button>
+      <button class="h-choice" aria-pressed="true"><span>Walk</span></button>
+      <button class="h-choice" aria-pressed="false"><span>Surf</span></button>
+    </div>
+
+    <h2 class="h-section" style="margin: 32px 0 4px">Details</h2>
+    <div class="h-rows">
+      <a class="h-row" href="#food"><span>Food</span><span>3 green, 2 yellow</span></a>
+      <a class="h-row" href="#head"><span>Head</span><span>Not logged yet</span></a>
+    </div>
+
+    <div class="h-object" style="margin-top: 32px">
+      <p class="h-reading-title">What did you like about today?</p>
+      <p class="h-reading" style="margin: 12px 0">Reading text is set in STIX Two Text.</p>
+      <input class="h-field" aria-label="Your answer">
+    </div>
+  </main>
+
+  <div class="h-dock">
+    <div class="h-foot">
+      <!-- One main button: <button class="h-main">Show answer</button>. Or in parts: -->
+      <div class="h-split" role="group" aria-label="How well did you know it?">
+        <button>Again</button><button>Hard</button><button data-main>Good</button><button>Easy</button>
+      </div>
+      <!-- Without words below, one quiet action may follow:
+           <button class="h-under">Not now</button> -->
+    </div>
+    <nav class="h-words" aria-label="Places">
+      <a href="#today" aria-current="page">Today</a><a href="#sleep">Sleep</a><a href="#log">Log</a><a href="#trends">Trends</a>
+    </nav>
+  </div>
+</div>
+
+<div id="says" popover class="h-sheet">
+  <p class="h-lead">Getting this morning’s entries.</p>
+  <button class="h-main" popovertarget="says">Fine</button>
+</div>
+
+<script>
+  // Only for this example: choosing and moving without a server.
+  document.addEventListener('click', ({ target }) => {
+    const choice = target.closest('.h-choice')
+    if (choice) choice.ariaPressed = String(choice.ariaPressed !== 'true')
+    const place = target.closest('.h-words a')
+    if (!place) return
+    place.parentNode.querySelector('[aria-current]').removeAttribute('aria-current')
+    place.setAttribute('aria-current', 'page')
+  })
+</script>
+</html>

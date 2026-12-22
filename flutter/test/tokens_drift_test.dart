@@ -61,6 +61,30 @@ void main() {
     }
   });
 
+  test('the web parts use only values and fonts that exist', () {
+    final css = File('${root.path}/css/house.css').readAsStringSync();
+    final defined = {
+      for (final sheet in [
+        css,
+        File('${root.path}/css/tokens.css').readAsStringSync(),
+      ])
+        for (final match in RegExp(r'(--[\w-]+)\s*:').allMatches(sheet))
+          match[1]!,
+    };
+    final used = {
+      for (final match in RegExp(r'var\((--[\w-]+)').allMatches(css)) match[1]!,
+    };
+    expect(used, isNotEmpty);
+    expect(used.difference(defined), isEmpty);
+    final fonts = RegExp(r'url\("(fonts/[^"]+)"\)').allMatches(css);
+    expect(fonts, hasLength(4));
+    for (final font in fonts) {
+      expect(File('${root.path}/css/${font[1]}').existsSync(), isTrue);
+    }
+    // Colours come from the values file, never from here.
+    expect(RegExp(r'#[0-9a-fA-F]{3,8}\b').hasMatch(css), isFalse);
+  });
+
   test(
     'every text and status token meets the contrast floor on all surfaces',
     () {

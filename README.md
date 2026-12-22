@@ -8,7 +8,9 @@ built from them.
 - [`tokens.json`](tokens.json): the values. Change them here first.
 - [`tokens.schema.json`](tokens.schema.json) validates the values file.
 - [`tool/generate.dart`](tool/generate.dart) generates the Dart and CSS mirrors.
-- [`css/tokens.css`](css/tokens.css) contains web custom properties.
+- [`css/`](css/) is for web pages: [`tokens.css`](css/tokens.css) has the values,
+  [`house.css`](css/house.css) the parts, and [`parts.html`](css/parts.html)
+  shows the markup of each one. Copy the whole folder, fonts included.
 - [`flutter/`](flutter/) contains the Flutter package, bundled fonts and tests.
   See [package setup](flutter/README.md) for use in an app.
 

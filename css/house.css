@@ -1,0 +1,710 @@
+/*
+ * The house style, version 2, for web pages. https://github.com/s0673468/house-style
+ *
+ * Copy the css folder: this file, tokens.css and fonts/. Every value comes from
+ * tokens.css. parts.html shows the markup of each part, and works in a browser.
+ * Classes start with h-, so they live next to a page's own.
+ */
+@import url("tokens.css");
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/DMSans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("fonts/STIXTwoText-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("fonts/STIXTwoText-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("fonts/STIXTwoText-Italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Put .h-root on <html>, or on the element that holds everything. */
+.h-root,
+.h-root *,
+.h-root *::before,
+.h-root *::after {
+  box-sizing: border-box;
+}
+.h-root {
+  color-scheme: dark;
+  background: var(--color-ground);
+  color: var(--color-text);
+  font: var(--type-body-weight) var(--type-body-size) / var(--type-body-line-height)
+    "DM Sans", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.h-root :where(body, h1, h2, h3, p, ul, figure, dl, dd) {
+  margin: 0;
+}
+.h-root :where(button, a) {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.h-root :where(button) {
+  appearance: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.h-root :focus-visible {
+  outline: var(--stroke-focus) solid var(--color-sand);
+  outline-offset: var(--stroke-focus-offset);
+}
+/* Said by a screen reader, not shown. */
+.h-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Type */
+.h-section {
+  font-size: var(--type-section-size);
+  line-height: var(--type-section-line-height);
+  font-weight: var(--type-section-weight);
+}
+.h-lead {
+  font-size: var(--type-lead-size);
+  line-height: var(--type-lead-line-height);
+}
+.h-supporting {
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  color: var(--color-soft);
+}
+.h-caption {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  color: var(--color-quiet);
+}
+.h-link {
+  color: var(--color-sand);
+  font-weight: var(--type-label-weight);
+}
+.h-reading,
+.h-reading-title,
+.h-reading-strong {
+  font-family: "STIX Two Text", Georgia, serif;
+}
+.h-reading {
+  font-size: var(--type-reading-size);
+  line-height: var(--type-reading-line-height);
+}
+.h-reading-title {
+  font-size: var(--type-reading-title-size);
+  line-height: var(--type-reading-title-line-height);
+  font-weight: var(--type-reading-title-weight);
+}
+.h-reading-strong {
+  font-size: var(--type-reading-strong-size);
+  line-height: var(--type-reading-strong-line-height);
+  font-weight: var(--type-reading-strong-weight);
+}
+
+/* The frame: name, page, main action and words, each in its fixed place. */
+.h-frame {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template: "top" auto "page" 1fr "dock" auto / minmax(0, 1fr);
+}
+.h-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--layout-touch-target);
+  margin: max(var(--layout-name-row-top), env(safe-area-inset-top)) var(--layout-page-margin) 0;
+}
+.h-page {
+  grid-area: page;
+  padding: 0 var(--layout-page-margin) var(--space-between-sections);
+}
+.h-dock {
+  grid-area: dock;
+  position: sticky;
+  bottom: 0;
+  background: var(--color-ground);
+  container-type: inline-size;
+}
+
+/* The name and its dot. data-dot: still (or nothing), working, needs-you.
+   --first is the width of the first letter, for the opening: 0.6em for R and P,
+   0.59em for T, 0.5em for J. */
+.h-name,
+.h-title {
+  min-height: var(--layout-touch-target);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  font-size: var(--type-name-size);
+  line-height: var(--type-name-line-height);
+  font-weight: var(--type-name-weight);
+  letter-spacing: var(--type-name-tracking);
+  text-align: start;
+}
+.h-name > span:first-child {
+  --first: 0.6em;
+  display: flex;
+  align-items: baseline;
+}
+.h-name b {
+  font-weight: inherit;
+}
+.h-name i {
+  /* In em of the name, so the dot grows with it. */
+  --unit: calc(1em / 21);
+  flex: none;
+  width: calc(6 * var(--unit));
+  height: calc(6 * var(--unit));
+  margin-inline-start: calc(2.5 * var(--unit));
+  border-radius: 50%;
+  background: var(--dot-still);
+  position: relative;
+}
+.h-name[data-dot="needs-you"] i {
+  background: var(--dot-needs-you);
+}
+.h-name[data-dot="working"] i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 calc(4.2 * var(--unit)) rgb(from var(--dot-working) r g b / var(--dot-ring-opacity)),
+    0 0 calc(13.2 * var(--unit)) calc(4.8 * var(--unit))
+      rgb(from var(--dot-working) r g b / var(--dot-glow-opacity));
+}
+@keyframes h-breath {
+  from { opacity: 0.3; }
+}
+.h-more {
+  flex: none;
+  width: var(--layout-touch-target);
+  height: var(--layout-touch-target);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.h-more::before {
+  content: "";
+  width: 17px;
+  height: 3px;
+  background: radial-gradient(circle at 1.5px 50%, var(--color-soft) 1.4px, transparent 1.7px) 0 0 / 7px 3px;
+}
+/* The first row of a pushed page: a back arrow, then .h-title. */
+.h-back {
+  width: var(--layout-touch-target);
+  height: var(--layout-touch-target);
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+.h-back::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: var(--color-soft);
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>');
+}
+.h-back:dir(rtl)::before {
+  scale: -1 1;
+}
+
+/* Words along the bottom. The current one carries aria-current. */
+.h-words {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 var(--bar-line-inset);
+  padding-bottom: max(var(--bar-gesture-area), env(safe-area-inset-bottom));
+}
+.h-words > * {
+  flex: 1 0 0;
+  min-width: max-content;
+  min-height: var(--bar-word-height);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: var(--bar-other);
+  box-shadow: inset 0 var(--stroke-rule) var(--bar-line);
+  font-size: var(--type-word-size);
+  line-height: var(--type-word-line-height);
+  font-weight: var(--type-word-weight);
+}
+.h-words > [aria-current] {
+  color: var(--bar-current);
+  anchor-name: --h-here;
+}
+.h-words::after,
+.h-words > [aria-current]::before {
+  content: "";
+  position: absolute;
+  width: var(--bar-mark-length);
+  height: var(--bar-mark-thickness);
+  background: var(--bar-mark);
+  border-radius: 0 0 var(--bar-mark-thickness) var(--bar-mark-thickness);
+  pointer-events: none;
+}
+.h-words > [aria-current]::before {
+  top: 0;
+  left: calc(50% - var(--bar-mark-length) / 2);
+}
+.h-words::after {
+  display: none;
+}
+/* With big text, four or five words take two rows, each under its own line. */
+@container (max-width: 17rem) {
+  .h-words:has(> :nth-child(4)) > * {
+    flex-basis: 34%;
+  }
+}
+/* Where the browser can follow an anchor, the piece slides. */
+@supports (anchor-name: --h-here) {
+  .h-words > [aria-current]::before {
+    display: none;
+  }
+  .h-words::after {
+    display: block;
+    position-anchor: --h-here;
+    left: calc(anchor(center) - var(--bar-mark-length) / 2);
+    top: anchor(top);
+  }
+}
+
+/* The main button and its place, 100 above the bottom of the screen. */
+.h-foot {
+  padding: var(--main-button-gap) var(--main-button-side) 0;
+  container-type: inline-size;
+}
+.h-foot + .h-words {
+  margin-top: var(--main-button-gap);
+}
+.h-foot:last-child {
+  padding-bottom: max(
+    var(--main-button-from-bottom),
+    env(safe-area-inset-bottom) + var(--main-button-gap)
+  );
+}
+.h-foot:last-child:has(> .h-under) {
+  padding-bottom: max(var(--main-button-under-from-bottom), env(safe-area-inset-bottom));
+}
+.h-foot > * {
+  width: 100%;
+  max-width: var(--main-button-max-width);
+  margin-inline: auto;
+}
+.h-main {
+  min-height: var(--main-button-height);
+  padding: 8px var(--space-object-padding);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--main-button-radius);
+  background: var(--main-button-fill);
+  color: var(--main-button-label);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-line-height);
+  font-weight: var(--type-button-weight);
+  text-align: center;
+}
+.h-root .h-main {
+  background: var(--main-button-fill);
+  color: var(--main-button-label);
+}
+.h-root :is(.h-main, .h-split > *):disabled {
+  background: var(--main-button-disabled-fill);
+  color: var(--main-button-disabled-label);
+  cursor: default;
+}
+.h-under {
+  min-height: var(--layout-touch-target);
+  margin-top: var(--main-button-gap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--main-button-under-label);
+  font-weight: var(--type-label-weight);
+}
+/* The main button in parts. The part under the thumb has data-main. */
+.h-split {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border-radius: var(--main-button-radius);
+  background: var(--split-fill);
+}
+.h-split > * {
+  flex: 1 0 0;
+  min-width: max-content;
+  min-height: var(--main-button-height);
+  padding: 8px 0;
+  border-radius: var(--main-button-radius);
+  color: var(--split-label);
+  font-weight: var(--type-label-weight);
+}
+.h-split > * small {
+  display: block;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--type-caption-weight);
+  color: var(--color-quiet);
+}
+.h-root .h-split > [data-main] {
+  flex-grow: var(--split-main-flex);
+  background: var(--main-button-fill);
+  color: var(--main-button-label);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-line-height);
+  font-weight: var(--type-button-weight);
+}
+.h-split > [data-main] small {
+  color: inherit;
+}
+.h-root .h-split > :focus-visible {
+  outline-offset: -6px;
+}
+.h-root .h-split > [data-main]:focus-visible {
+  outline-color: var(--main-button-label);
+}
+/* With big text the parts take two rows, in the same order. */
+@container (max-width: 15rem) {
+  .h-split > * {
+    flex-basis: 34%;
+  }
+}
+
+/* Words to choose. aria-pressed for several, aria-checked for one of a group. */
+.h-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-between-tiles);
+}
+.h-choice {
+  /* 40 to see, 48 to touch. */
+  min-width: var(--layout-touch-target);
+  min-height: var(--layout-touch-target);
+  padding: 4px 0;
+  display: flex;
+}
+.h-choice > span {
+  flex: 1;
+  padding: 8px 14px;
+  border-radius: var(--radius-word);
+  background: var(--unselected-fill);
+  color: var(--unselected-label);
+  text-align: center;
+}
+.h-choice:is([aria-pressed="true"], [aria-checked="true"]) > span {
+  background: var(--selected-fill);
+  color: var(--selected-label);
+  box-shadow: inset 0 0 0 var(--selected-outline-width) var(--selected-outline);
+}
+:is(.h-object, .h-sheet) .h-choice:not([aria-pressed="true"], [aria-checked="true"]) > span {
+  background: var(--color-lift2);
+}
+
+/* Open rows with a hairline between them. */
+.h-rows > * + *,
+.h-line {
+  border: 0;
+  border-top: var(--stroke-rule) solid var(--color-line);
+}
+.h-row {
+  width: 100%;
+  min-height: var(--layout-row-min-height);
+  padding: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-related-lines);
+  text-align: start;
+}
+.h-row > :nth-child(2) {
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  color: var(--color-soft);
+}
+
+/* Something that really is an object, and a sheet (a <dialog> or a popover). */
+.h-object {
+  padding: var(--space-object-padding);
+  border-radius: var(--radius-object);
+  background: var(--color-lift);
+}
+.h-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: var(--main-button-max-width);
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: var(--space-between-sections) var(--layout-page-margin)
+    calc(var(--space-between-sections) + env(safe-area-inset-bottom));
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-lift);
+  color: var(--color-text);
+}
+.h-sheet::backdrop {
+  background: rgb(0 0 0 / var(--color-scrim-opacity));
+}
+.h-sheet > .h-main {
+  width: 100%;
+  margin-top: var(--space-between-sections);
+}
+
+/* The one big number. Set --size (58 to 104) on it; its unit goes in <small>. */
+.h-number {
+  --size: 96;
+  --large: calc((var(--size) - 58) / 38);
+  /* It grows with the text as far as the page allows, never below its size. */
+  font-size: max(var(--size) * 1px, min(var(--size) / 16 * 1rem, 42cqi, 42vw));
+  line-height: 1.05;
+  font-weight: var(--type-display-weight);
+  letter-spacing: calc((-0.03 - 0.015 * var(--large)) * 1em);
+  /* A large round figure hangs a little into the margin. */
+  margin-inline-start: calc(var(--large) * -5em / 96);
+}
+.h-number small {
+  margin-inline-start: 8px;
+  font-size: var(--type-supporting-size);
+  font-weight: var(--type-supporting-weight);
+  letter-spacing: 0;
+  color: var(--color-quiet);
+}
+
+/* The sea line: an <svg> with .band, .line (pathLength="1"), .glow and .now. */
+.h-sea {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.h-sea .band {
+  fill: var(--chart-band);
+}
+.h-sea .line {
+  fill: none;
+  stroke-width: var(--chart-line-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.h-sea .now {
+  fill: var(--chart-now);
+}
+
+/* Fields */
+.h-field {
+  width: 100%;
+  min-height: var(--field-height);
+  padding: 16px;
+  border: 0;
+  border-radius: var(--field-radius);
+  background: var(--field-fill);
+  color: inherit;
+  font: inherit;
+}
+:is(.h-object, .h-sheet) .h-field {
+  background: var(--field-fill-in-panel);
+}
+.h-root .h-field:focus {
+  outline: var(--field-focus-outline-width) solid var(--field-focus-outline);
+  outline-offset: calc(-1 * var(--field-focus-outline-width));
+}
+
+/* On an unfolded phone or a laptop the words and the name stand at the left.
+   A media query cannot read a variable: 600px is --layout-side-from. */
+@media (min-width: 600px) {
+  .h-frame:has(.h-words) {
+    grid-template:
+      "name more" auto
+      "words page" 1fr
+      "words foot" auto / minmax(var(--rail-width), max-content) minmax(0, 1fr);
+  }
+  .h-frame:has(.h-words)::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1 / -1;
+    margin: var(--bar-line-inset) 0;
+    border-inline-end: var(--stroke-rule) solid var(--rail-line);
+  }
+  .h-frame:has(.h-words) > :is(.h-top, .h-dock) {
+    display: contents;
+  }
+  .h-frame:has(.h-words) .h-name {
+    grid-area: name;
+    margin: var(--layout-name-row-top) var(--layout-page-margin) 0;
+    align-self: start;
+    position: sticky;
+    top: var(--layout-name-row-top);
+  }
+  .h-frame:has(.h-words) .h-more {
+    grid-area: more;
+    justify-self: end;
+    margin: var(--layout-name-row-top) var(--layout-page-margin) 0;
+  }
+  .h-frame:has(.h-words) .h-foot {
+    grid-area: foot;
+    position: sticky;
+    bottom: 0;
+    padding-bottom: var(--main-button-from-bottom);
+    background: var(--color-ground);
+  }
+  .h-frame .h-words {
+    grid-area: words;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--layout-name-row-top) + var(--layout-touch-target) + var(--space-title-to-content));
+    margin: var(--space-title-to-content) 0 0;
+    padding: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .h-frame .h-words > * {
+    flex: none;
+    min-height: var(--rail-word-height);
+    padding: 4px var(--layout-page-margin);
+    justify-content: flex-start;
+    box-shadow: none;
+  }
+  .h-frame .h-words::after,
+  .h-frame .h-words > [aria-current]::before {
+    width: var(--bar-mark-thickness);
+    height: var(--bar-mark-length);
+    border-radius: var(--bar-mark-thickness) 0 0 var(--bar-mark-thickness);
+    top: calc(50% - var(--bar-mark-length) / 2);
+    left: auto;
+    right: 0;
+  }
+  @supports (anchor-name: --h-here) {
+    .h-frame .h-words::after {
+      top: calc(anchor(center) - var(--bar-mark-length) / 2);
+    }
+  }
+}
+
+/* Movement, only for those who want it. */
+@media (prefers-reduced-motion: no-preference) {
+  .h-words > * {
+    transition: color var(--motion-fast) var(--motion-curves-standard);
+  }
+  .h-words::after {
+    transition:
+      left var(--motion-base) var(--motion-curves-standard),
+      top var(--motion-base) var(--motion-curves-standard);
+  }
+  .h-choice > span,
+  .h-main {
+    transition: background-color var(--motion-fast) var(--motion-curves-standard);
+  }
+  .h-name[data-dot="working"] i::before {
+    animation: h-breath calc(var(--motion-breath) / 2) ease-in-out infinite alternate;
+  }
+  .h-sea .line {
+    stroke-dasharray: 1;
+    animation: h-draw var(--motion-draw) var(--motion-curves-standard);
+  }
+  .h-sea :is(.glow, .now) {
+    animation: h-light calc(var(--motion-draw) / 3) calc(var(--motion-draw) / 2) ease-out backwards;
+  }
+  .h-sheet:is([open], :popover-open) {
+    animation: h-sheet var(--motion-slow) var(--motion-curves-standard);
+  }
+
+  /* The opening. Put h-opens on the root for the first page of a visit only:
+     the letter shrinks from the middle to its corner, the rest of the name is
+     written between it and the dot, and the page rises into place. Nothing
+     here takes a touch. */
+  .h-opens .h-name {
+    position: relative;
+    z-index: 2;
+  }
+  .h-opens .h-name > span:first-child {
+    transform-origin: 0 50%;
+    animation: h-letter var(--motion-opening) var(--h-glide) backwards;
+  }
+  .h-opens .h-name b {
+    min-width: 0;
+    overflow-x: clip;
+    interpolate-size: allow-keywords;
+    animation: h-write calc(var(--motion-opening) * 0.8) calc(var(--motion-opening) * 0.2)
+      var(--h-glide) backwards;
+  }
+  .h-opens .h-frame::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--color-ground);
+    opacity: 0;
+    pointer-events: none;
+    animation: h-clear calc(var(--motion-opening) * 0.47) calc(var(--motion-opening) * 0.31)
+      ease-in-out backwards;
+  }
+  .h-opens :is(.h-page, .h-dock, .h-more) {
+    animation: h-rise calc(var(--motion-opening) * 0.63) calc(var(--motion-opening) * 0.37)
+      var(--h-glide) backwards;
+  }
+}
+:root {
+  /* A little gentler than the standard curve, so the letter is seen moving. */
+  --h-glide: cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+@keyframes h-letter {
+  from {
+    transform: translate(
+        calc(
+          50vw - var(--layout-page-margin) - (var(--first) + 0.4em) / 2 *
+            var(--opening-letter-scale)
+        ),
+        calc(50vh - var(--layout-name-row-top) - 24px)
+      )
+      scale(var(--opening-letter-scale));
+  }
+}
+@keyframes h-write {
+  from { width: var(--first); }
+}
+@keyframes h-clear {
+  from { opacity: 1; }
+}
+@keyframes h-rise {
+  from { translate: 0 10px; }
+}
+@keyframes h-draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes h-light {
+  from { opacity: 0; }
+}
+@keyframes h-sheet {
+  from { translate: 0 24px; opacity: 0; }
+}

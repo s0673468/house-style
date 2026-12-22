@@ -267,6 +267,9 @@ String _css(Tokens tokens) {
         return '$item';
       }
       if (name.endsWith('-tracking')) return '${item}em';
+      // Text follows the reader's own text size.
+      if (name.startsWith('type-'))
+        return '${'${item / 16}'.replaceFirst(RegExp(r'\.0$'), '')}rem';
       return '$item${name.startsWith('motion-') ? 'ms' : 'px'}';
     }
     if (item is List) {
