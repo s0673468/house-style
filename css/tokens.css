@@ -208,6 +208,9 @@
   --motion-curves-standard: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-reduced-motion: "all durations become 0";
   --opening-letter-scale: 4.4;
+  --opening-launch-scale: 6.168;
+  --opening-dot-size: 3.1px;
+  --opening-dot-gap: 1.13px;
   --opening-rise: 10px;
   --format-date-with-weekday: "EEE d MMM";
   --format-date: "d MMM";

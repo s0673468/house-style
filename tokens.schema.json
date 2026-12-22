@@ -524,9 +524,15 @@
     },
     "opening": {
       "type": "object",
-      "required": ["letterScale", "rise"],
+      "required": ["letterScale", "launchScale", "dotSize", "dotGap", "rise"],
       "additionalProperties": false,
-      "properties": {"letterScale": {"type": "number", "minimum": 0}, "rise": {"type": "number", "minimum": 0}}
+      "properties": {
+        "letterScale": {"type": "number", "minimum": 0},
+        "launchScale": {"type": "number", "minimum": 0},
+        "dotSize": {"type": "number", "minimum": 0},
+        "dotGap": {"type": "number", "minimum": 0},
+        "rise": {"type": "number", "minimum": 0}
+      }
     },
     "format": {
       "type": "object",

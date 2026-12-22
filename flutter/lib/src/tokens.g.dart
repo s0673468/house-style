@@ -308,7 +308,18 @@ abstract final class HsA11y {
 
 abstract final class HsOpening {
   static const double letterScale = 4.4;
+  static const double launchScale = 6.168;
+  static const double dotSize = 3.1;
+  static const double dotGap = 1.13;
   static const double rise = 10;
+
+  /// Where the dot lies on each launcher icon, from its middle, in
+  /// heights of the letter. Read from the files in icons/.
+  static const launchDots = <String, Offset>{
+    'P': Offset(0.4567, 0.4149),
+    'R': Offset(0.4632, 0.4003),
+    'T': Offset(0.4515, 0.4198),
+  };
 }
 
 abstract final class HsMotion {

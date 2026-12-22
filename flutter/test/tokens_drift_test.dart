@@ -40,8 +40,15 @@ void main() {
   test('Dart and CSS mirrors regenerate byte for byte', () async {
     final scratch = await Directory.systemTemp.createTemp('house-style-drift-');
     addTearDown(() => scratch.delete(recursive: true));
-    await Directory('${scratch.path}/tool').create();
-    for (final path in ['tool/generate.dart', 'tokens.json']) {
+    for (final path in [
+      'tool/generate.dart',
+      'tokens.json',
+      for (final letter in const ['P', 'R', 'T'])
+        'icons/$letter/android/drawable/ic_launcher_foreground.xml',
+    ]) {
+      await Directory(
+        '${scratch.path}/${File(path).parent.path}',
+      ).create(recursive: true);
       await File('${root.path}/$path').copy('${scratch.path}/$path');
     }
     final result = await Process.run(

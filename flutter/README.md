@@ -16,8 +16,8 @@ dependencies:
 ## A first page
 
 ```dart
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
+Future<void> main() async {
+  await HouseOpening.prepare();
   loadHouseReadingFont(); // Only when the app sets reading text (STIX Two Text).
   runApp(MaterialApp(
     theme: buildHouseTheme(),
@@ -79,9 +79,14 @@ it no top `SafeArea`, and starts with a `HouseTopRow`.
   back, so it draws itself only once.
 - **The opening** plays once per cold start. Set `enabled: false` when a
   notification or a link opened the app. Give the Android launch screen the
-  ground colour and the launcher foreground from [`icons/`](../icons), and start
-  with `letterScale: 6.2`, so the letter does not jump from one to the other.
-  Check it on a phone.
+  ground colour and the launcher foreground from [`icons/`](../icons) as its
+  icon. The opening starts from exactly that picture.
+- **`HouseOpening.prepare()`** makes the opening wait until Android has taken its
+  launch screen away, two seconds at most. Without it the start stays hidden. The
+  package brings a small Android plugin for this. An app that registers its
+  plugins by hand adds `house.style.HouseStylePlugin()`. An app that sets
+  `splashScreen.setOnExitAnimationListener` itself has to stop doing so, because
+  Android keeps only one.
 - **Reading text** uses `HsType.reading`, `readingTitle` and `readingStrong`.
   The font is loaded by `loadHouseReadingFont()` and not declared in the
   pubspec, because a web app downloads every declared font before its first
@@ -105,7 +110,7 @@ wears the new look. Then:
 4. Take panels away from around sections. Keep `HouseObject` for things: a
    sheet, a tile, one card. Never one inside another.
 5. Draw measured lines with `HouseSeaLine`, and keep sand out of charts.
-6. Add `HouseOpening`, and copy the new launcher icon.
+6. Add `HouseOpening` and `HouseOpening.prepare()`, and copy the new launcher icon.
 
 What behaves differently:
 

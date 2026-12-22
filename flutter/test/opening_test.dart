@@ -1,7 +1,10 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:house_style/house_style.dart';
 
@@ -111,30 +114,142 @@ void main() {
     });
   }
 
-  testWidgets('starts as the launcher icon does: a letter and a dot', (
-    tester,
-  ) async {
-    setView(tester, 390, height: 844, top: 47, bottom: 28);
-    final boundary = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(key: boundary, child: _app()));
-    await tester.pump();
-    final first = await _picture(tester, boundary);
-    var left = 390, right = 0, top = 844, bottom = 0;
-    for (var y = 0; y < 844; y++) {
-      for (var x = 0; x < 390; x++) {
-        final i = (y * 390 + x) * 4;
-        if (first[i] < 100) continue;
-        if (x < left) left = x;
-        if (x > right) right = x;
-        if (y < top) top = y;
-        if (y > bottom) bottom = y;
+  for (final (name, scale) in [
+    ('Recall', 1.0),
+    ('Track', 1.0),
+    ('Pause', 1.0),
+    ('Recall', 2.0),
+  ]) {
+    testWidgets('starts exactly as the $name icon at ${scale}x text', (
+      tester,
+    ) async {
+      setView(tester, 390, height: 844, top: 47, bottom: 28);
+      final boundary = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: _app(name: name, scale: scale),
+        ),
+      );
+      await tester.pump();
+      final ours = await _picture(tester, boundary, pixelRatio: 3);
+      HouseOpening.resetForTest();
+      // The launcher's own file, as large as Android 12 and later draw it:
+      // the whole 108 over 288.
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: ColoredBox(
+            color: HsColors.ground,
+            child: CustomPaint(
+              painter: _IconPainter(name[0]),
+              size: Size.infinite,
+            ),
+          ),
+        ),
+      );
+      final icon = await _picture(tester, boundary, pixelRatio: 3);
+      final dot = _box(icon, (r, g, b) => r > 150 && b < r * .8);
+      final ourDot = _box(ours, (r, g, b) => r > 150 && b < r * .8);
+      final letter = _box(icon, (r, g, b) => b > 150);
+      final ourLetter = _box(ours, (r, g, b) => b > 150);
+      // Both as large, and in the same place. Text and shapes soften their
+      // edges differently, by up to half a point on each side.
+      for (final (ours, icon) in [(ourLetter, letter), (ourDot, dot)]) {
+        expect((ours.center - icon.center).distance, lessThan(.7));
+        expect(ours.width, moreOrLessEquals(icon.width, epsilon: 1.1));
+        expect(ours.height, moreOrLessEquals(icon.height, epsilon: 1.1));
       }
+      expect(
+        ourDot.left - ourLetter.right,
+        moreOrLessEquals(dot.left - letter.right, epsilon: 1.1),
+        reason: 'the gap between the letter and its dot',
+      );
+    });
+  }
+
+  group("waits for Android's launch screen", () {
+    late Completer<bool> left;
+    Future<void> prepare(WidgetTester tester, {bool fromIcon = true}) {
+      left = Completer();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('house.style/launch'),
+        (call) async => call.method == 'left' ? await left.future : fromIcon,
+      );
+      return HouseOpening.prepare();
     }
-    // Only the letter and its dot are lit, and they stand in the middle.
-    expect((left + right) / 2, moreOrLessEquals(195, epsilon: 6));
-    expect((top + bottom) / 2, moreOrLessEquals(422, epsilon: 12));
-    expect(right - left, lessThan(110));
-    await tester.pumpAndSettle();
+
+    testWidgets('and then plays its full length', (tester) async {
+      await prepare(tester);
+      final boundary = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(key: boundary, child: _app()));
+      await tester.pump();
+      final first = await _picture(tester, boundary);
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(await _picture(tester, boundary), first, reason: 'it holds still');
+      left.complete(true);
+      await tester.pump();
+      await tester.pump(HsMotion.opening - const Duration(milliseconds: 1));
+      expect(_drawing, findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(_drawing, findsNothing);
+    });
+
+    testWidgets('but never longer than its patience', (tester) async {
+      await prepare(tester);
+      await tester.pumpWidget(_app());
+      await tester.pump();
+      await tester.pump(HouseOpening.patience);
+      await tester.pump(HsMotion.opening);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(_drawing, findsNothing);
+      left.complete(true);
+      await tester.pumpAndSettle();
+      expect(_nameShown(tester), 1);
+    });
+
+    testWidgets('while a touch still goes through and ends it', (tester) async {
+      await prepare(tester);
+      var touched = 0;
+      await tester.pumpWidget(_app(onAction: () => touched++));
+      await tester.pump();
+      await tester.tap(find.text('Show answer'));
+      await tester.pump();
+      expect(touched, 1);
+      expect(_drawing, findsNothing);
+      left.complete(true);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('and stays away when no letter was on it', (tester) async {
+      await prepare(tester);
+      await tester.pumpWidget(_app());
+      await tester.pump();
+      left.complete(false);
+      await tester.pump();
+      await tester.pump();
+      expect(_drawing, findsNothing);
+      expect(_nameShown(tester), 1);
+    });
+
+    testWidgets('and stays away when no icon was tapped', (tester) async {
+      await prepare(tester, fromIcon: false);
+      await tester.pumpWidget(_app());
+      expect(_drawing, findsNothing);
+    });
+
+    testWidgets('and starts at once with nobody to ask', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('house.style/launch'),
+        (_) => throw MissingPluginException(),
+      );
+      await HouseOpening.prepare();
+      await tester.pumpWidget(_app());
+      await tester.pump();
+      await tester.pump(HsMotion.opening);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(_drawing, findsNothing);
+    });
   });
 
   testWidgets('leaves no strip above the page while it rises', (tester) async {
@@ -195,6 +310,7 @@ double _nameShown(WidgetTester tester) => tester
     .opacity;
 
 Widget _app({
+  String name = 'Journal',
   double scale = 1,
   bool reduceMotion = false,
   bool enabled = true,
@@ -203,9 +319,9 @@ Widget _app({
   scale: scale,
   reduceMotion: reduceMotion,
   builder: (_, child) =>
-      HouseOpening(name: 'Journal', enabled: enabled, child: child!),
+      HouseOpening(name: name, enabled: enabled, child: child!),
   home: HouseFrame(
-    name: const HouseName('Journal'),
+    name: HouseName(name),
     places: const ['Today', 'Log', 'Trends'],
     current: 0,
     onPlace: (_) {},
@@ -217,14 +333,84 @@ Widget _app({
   ),
 );
 
-Future<List<int>> _picture(WidgetTester tester, GlobalKey boundary) async {
+Future<List<int>> _picture(
+  WidgetTester tester,
+  GlobalKey boundary, {
+  double pixelRatio = 1,
+}) async {
   final render =
       boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   final bytes = await tester.runAsync(() async {
-    final image = await render.toImage();
+    final image = await render.toImage(pixelRatio: pixelRatio);
     final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     image.dispose();
     return data!.buffer.asUint8List();
   });
   return bytes!;
+}
+
+/// The box around the pixels of one colour, in a picture 390 wide taken at 3x.
+Rect _box(List<int> picture, bool Function(int r, int g, int b) lit) {
+  const width = 390 * 3;
+  var left = width, right = 0, top = 844 * 3, bottom = 0;
+  for (var i = 0; i < picture.length; i += 4) {
+    if (!lit(picture[i], picture[i + 1], picture[i + 2])) continue;
+    final x = i ~/ 4 % width, y = i ~/ 4 ~/ width;
+    if (x < left) left = x;
+    if (x > right) right = x;
+    if (y < top) top = y;
+    if (y > bottom) bottom = y;
+  }
+  return Rect.fromLTRB(left / 3, top / 3, (right + 1) / 3, (bottom + 1) / 3);
+}
+
+/// Draws a launcher icon from its Android file.
+class _IconPainter extends CustomPainter {
+  const _IconPainter(this.letter);
+
+  final String letter;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final xml = File(
+      '../icons/$letter/android/drawable/ic_launcher_foreground.xml',
+    ).readAsStringSync();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(288 / 108);
+    canvas.translate(-54, -54);
+    for (final shape in RegExp(
+      r'fillColor="#(\w+)" android:pathData="([^"]+)"',
+    ).allMatches(xml)) {
+      final path = Path();
+      var x = 0.0, y = 0.0;
+      for (final step in RegExp(
+        '([MLHVQZ])([^MLHVQZ]*)',
+      ).allMatches(shape[2]!)) {
+        final to = RegExp(
+          r'-?[\d.]+',
+        ).allMatches(step[2]!).map((n) => double.parse(n[0]!)).toList();
+        switch (step[1]) {
+          case 'M':
+            path.moveTo(x = to[0], y = to[1]);
+          case 'L':
+            path.lineTo(x = to[0], y = to[1]);
+          case 'H':
+            path.lineTo(x = to[0], y);
+          case 'V':
+            path.lineTo(x, y = to[0]);
+          case 'Q':
+            path.quadraticBezierTo(to[0], to[1], x = to[2], y = to[3]);
+          case 'Z':
+            path.close();
+        }
+      }
+      canvas.drawPath(
+        path,
+        Paint()..color = Color(int.parse('FF${shape[1]}', radix: 16)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_IconPainter old) => old.letter != letter;
 }

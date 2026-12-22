@@ -20,6 +20,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Only to hear when Android's launch screen leaves. See HouseOpening.prepare().
+  plugin:
+    platforms:
+      android:
+        package: house.style
+        pluginClass: HouseStylePlugin
   fonts:
     # One variable file: weights 100 to 1000 and an optical size axis.
     - family: DM Sans
