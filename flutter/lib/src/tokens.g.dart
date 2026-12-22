@@ -271,6 +271,8 @@ abstract final class HsLayout {
   static const double wideFrom = 840;
   static const double sideFrom = 600;
   static const double nameRowTop = 48;
+  static const double twoPagesFrom = 680;
+  static const double menuWidth = 340;
   static const double rowMinHeight = 48;
   static const double touchTarget = 48;
 

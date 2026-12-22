@@ -490,6 +490,140 @@ void main() {
     });
   });
 
+  group('on a wide window', () {
+    Widget page({Alignment at = Alignment.topRight, double scale = 1}) =>
+        houseApp(
+          scale: scale,
+          home: Scaffold(
+            body: Align(
+              alignment: at,
+              child: Builder(
+                builder: (button) => TextButton(
+                  onPressed: () => showHouseSheet<void>(
+                    button,
+                    under: button,
+                    title: 'This card',
+                    builder: (_) => Column(
+                      children: [
+                        for (final word in const ['Like it', 'Hide it', 'Undo'])
+                          HouseRuledRow(title: word, onTap: () {}),
+                      ],
+                    ),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        );
+    Rect sheet(WidgetTester tester) => tester.getRect(
+      find.ancestor(
+        of: find.text('Like it'),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Material && widget.color == HsColors.lift,
+        ),
+      ),
+    );
+
+    testWidgets('a sheet opens under its button', (tester) async {
+      setView(tester, 840, height: 780, top: 30, bottom: 24);
+      for (final (at, down, right) in const [
+        (Alignment.topRight, true, true),
+        (Alignment.topLeft, true, false),
+        (Alignment.bottomRight, false, true),
+      ]) {
+        await tester.pumpWidget(page(at: at));
+        final button = tester.getRect(find.byType(TextButton));
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        final box = sheet(tester);
+        expect(box.width, HsLayout.menuWidth);
+        expect(down ? box.top : box.bottom, down ? button.bottom : button.top);
+        // In line with the button, and a little away from the window's edge.
+        expect(right ? 840 - box.right : box.left, HsSpace.titleToContent);
+        await tester.tapAt(const Offset(420, 400));
+        await tester.pumpAndSettle();
+        expect(find.text('Like it'), findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('and stays at the foot of a phone', (tester) async {
+      setView(tester, 390, height: 780, bottom: 24);
+      await tester.pumpWidget(page());
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(sheet(tester).bottom, 780);
+    });
+
+    testWidgets('scrolls when the text is large', (tester) async {
+      setView(tester, 700, height: 360);
+      await tester.pumpWidget(page(scale: 2));
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(sheet(tester).bottom, lessThanOrEqualTo(360));
+      await tester.ensureVisible(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text('Undo')).bottom, lessThan(360));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the main action stands under the page it acts on', (
+      tester,
+    ) async {
+      setView(tester, 840, height: 780, bottom: 24);
+      for (final first in [false, true]) {
+        await tester.pumpWidget(
+          houseApp(
+            home: HouseFrame(
+              name: const HouseName('Recall'),
+              places: const ['Study', 'Read'],
+              current: 0,
+              onPlace: (_) {},
+              body: HouseTwoPages(
+                first: const Center(child: Text('Question')),
+                second: const Center(child: Text('Answer')),
+                actionUnderFirst: first,
+                action: HouseMainButton(label: 'Show answer', onPressed: () {}),
+              ),
+            ),
+          ),
+        );
+        final button = tester.getRect(find.byType(HouseMainButton));
+        final page = tester.getCenter(find.text(first ? 'Question' : 'Answer'));
+        expect(button.center.dx, page.dx);
+        expect(780 - button.bottom, HsMainButton.fromBottom);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('two pages need room for both at the text size', (
+      tester,
+    ) async {
+      for (final (width, scale, fits) in const [
+        (679.0, 1.0, false),
+        (720.0, 1.0, true),
+        (720.0, 1.5, false),
+        (1200.0, 2.0, true),
+      ]) {
+        setView(tester, width);
+        late bool fit;
+        await tester.pumpWidget(
+          houseApp(
+            scale: scale,
+            home: Builder(
+              builder: (context) {
+                fit = HouseTwoPages.fit(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        expect(fit, fits, reason: '$width at $scale');
+      }
+    });
+  });
+
   group('the big number', () {
     testWidgets('is thin, and grows with the text while it fits', (
       tester,

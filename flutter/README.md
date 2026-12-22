@@ -58,6 +58,7 @@ it no top `SafeArea`, and starts with a `HouseTopRow`.
 | A pushed page's first row | `HousePushedHeader` |
 | Words along the bottom, or at the left | `HouseFrame`, `HouseWordsBar`, `HouseWordsSide` |
 | The main button and its place | `HouseMainButton`, `HouseUnderAction`, `HouseFoot` |
+| Two pages side by side | `HouseTwoPages` |
 | The main button in parts | `HouseSplitStrip`, `HouseSplitPart` |
 | Chosen and unchosen words | `HouseChoiceChip`, `HouseSegmented`, `HouseChoiceTile`, `HouseChoiceTileGrid`, `HouseCountTile` |
 | Open sections and hairlines | `HouseSection`, `HouseRuledRow`, `HouseDisclosureRow`, `HouseSectionLabel` |
@@ -74,6 +75,16 @@ it no top `SafeArea`, and starts with a `HouseTopRow`.
 - **A page without a frame,** such as a full-screen exercise: put
   `HouseTopRow(name: …)` at the top of the page and `HouseFoot(action: …,
   under: …)` in `Scaffold.bottomNavigationBar`.
+- **A sheet on a wide window.** Pass `under:`, the context of the button that was
+  tapped, to `showHouseSheet`. From 600 wide the sheet then opens under that
+  button instead of over the page. The name's own sentence already does. A
+  `Builder` around the button gives you its context:
+  `Builder(builder: (button) => HouseMoreButton(onPressed: () =>
+  showHouseSheet(context, under: button, builder: …)))`.
+- **Two pages.** When `HouseTwoPages.fit(context)` is true, put both in a
+  `HouseTwoPages` below the `HouseTopRow` and give the main action to it instead
+  of to the frame. The button then stands under the page it acts on: the second,
+  or the first with `actionUnderFirst`.
 - **The sea line** needs a `summary` for screen readers. A missing value is
   `null` and leaves a gap. Give it a `seenKey` when it can scroll away and come
   back, so it draws itself only once.

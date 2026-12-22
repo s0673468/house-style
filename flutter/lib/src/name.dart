@@ -75,6 +75,7 @@ class _HouseNameState extends State<HouseName> implements HouseNameSpot {
 
   void _say() => showHouseSheet<void>(
     context,
+    under: context,
     builder: (sheet) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

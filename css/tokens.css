@@ -126,6 +126,8 @@
   --layout-wide-from: 840px;
   --layout-side-from: 600px;
   --layout-name-row-top: 48px;
+  --layout-two-pages-from: 680px;
+  --layout-menu-width: 340px;
   --layout-row-min-height: 48px;
   --layout-touch-target: 48px;
   --radius-object: 22px;

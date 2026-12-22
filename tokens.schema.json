@@ -301,6 +301,8 @@
         "wideFrom",
         "sideFrom",
         "nameRowTop",
+        "twoPagesFrom",
+        "menuWidth",
         "rowMinHeight",
         "touchTarget"
       ],
@@ -311,6 +313,8 @@
         "wideFrom": {"type": "number", "minimum": 0},
         "sideFrom": {"type": "number", "minimum": 0},
         "nameRowTop": {"type": "number", "minimum": 0},
+        "twoPagesFrom": {"type": "number", "minimum": 0},
+        "menuWidth": {"type": "number", "minimum": 0},
         "rowMinHeight": {"type": "number", "minimum": 0},
         "touchTarget": {"type": "number", "minimum": 0}
       }
