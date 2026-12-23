@@ -66,6 +66,12 @@ public final class HouseStylePlugin
             leave(true);
             return;
         }
+        if (!fromIcon) {
+            // From a reminder, a widget or a link the page is there at once. The listener below would hold the launch
+            // screen a moment longer and let it flash over that page.
+            leave(false);
+            return;
+        }
         activity.getSplashScreen().setOnExitAnimationListener(screen -> {
             boolean letter = screen.getIconView() != null;
             screen.remove();

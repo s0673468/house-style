@@ -224,7 +224,7 @@ internal object House {
         val sideFrom = 600.dp
         val nameRowTop = 48.dp
         val twoPagesFrom = 680.dp
-        val menuWidth = 340.dp
+        val menuWidth = 352.dp
         val rowMinHeight = 48.dp
         val touchTarget = 48.dp
     }

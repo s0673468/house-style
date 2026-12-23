@@ -190,7 +190,7 @@ explainers, long stories. It appears nowhere else.
   and a soft thumb. **Slider:** 2 high, sand up to the thumb, `line` after it.
 - **Sheet:** lifted, radius 22 at the top, no line and no handle, with black at 70%
   behind it. From 600 wide, a menu or a sentence that a button opens stands right
-  under that button, 340 wide and round at every corner, so the page stays in
+  under that button, 352 wide and round at every corner, so the page stays in
   sight. A dialog looks the same, with one text button and one main action.
 - **Snackbar:** `lift2`, radius 14, one sand word to tap, above the bar.
 - **Icons** are rare: Material Symbols, outlined, 24, soft. None in the bar, none
