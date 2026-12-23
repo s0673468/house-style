@@ -44,6 +44,13 @@ class _KeyboardFocusOutlineState extends State<KeyboardFocusOutline> {
     return false;
   }
 
+  /// A field being typed in already shows its own ring and cursor. Text that
+  /// can only be read has neither, so it keeps this ring.
+  static bool _isTyping(FocusNode focus) {
+    final field = focus.context?.findAncestorWidgetOfExactType<EditableText>();
+    return field != null && !field.readOnly;
+  }
+
   void _update() {
     if (_scheduled) return;
     _scheduled = true;
@@ -53,7 +60,10 @@ class _KeyboardFocusOutlineState extends State<KeyboardFocusOutline> {
       final focus = FocusManager.instance.primaryFocus;
       // Shortcut listeners and page scopes receive keys but are not controls.
       final target =
-          focus == null || focus is FocusScopeNode || focus.skipTraversal
+          focus == null ||
+              focus is FocusScopeNode ||
+              focus.skipTraversal ||
+              _isTyping(focus)
           ? null
           : focus.context?.findRenderObject();
       final overlay = _overlay.currentContext?.findRenderObject();

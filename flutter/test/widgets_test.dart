@@ -408,6 +408,36 @@ void main() {
     }
   }
 
+  testWidgets('a field being typed in gets one ring, its own', (tester) async {
+    await tester.pumpWidget(
+      houseApp(
+        home: KeyboardFocusOutline(
+          child: Scaffold(
+            body: Column(
+              children: [
+                const TextField(),
+                const TextField(readOnly: true),
+                TextButton(onPressed: () {}, child: const Text('Next')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    expect(_focusPainter(tester).rect, isNull);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(_focusPainter(tester).rect, isNotNull);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(_focusPainter(tester).rect, tester.getRect(find.byType(TextButton)));
+  });
+
   testWidgets('rail keeps labels on one line at 2x text with minimal growth', (
     tester,
   ) async {
