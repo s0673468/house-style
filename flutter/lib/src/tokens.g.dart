@@ -268,10 +268,14 @@ abstract final class HsSpace {
 abstract final class HsLayout {
   static const double pageMargin = 22;
   static const double pageMarginWide = 32;
-  static const double wideFrom = 840;
-  static const double sideFrom = 600;
+  static const double wideFrom = 1000;
+  static const double sideFrom = 1000;
   static const double nameRowTop = 48;
-  static const double twoPagesFrom = 680;
+  static const double twoPagesFrom = 1000;
+  static const double roomFrom = 600;
+  static const double lowUnder = 500;
+  static const double measure = 640;
+  static const double readingGrowth = 1.2;
   static const double menuWidth = 352;
   static const double rowMinHeight = 48;
   static const double touchTarget = 48;
@@ -359,6 +363,7 @@ abstract final class HsBar {
   static const background = HsColors.ground;
   static const line = HsColors.line;
   static const double lineInset = 22;
+  static const double maxWidth = 560;
   static const double markLength = 28;
   static const double markThickness = 2;
   static const mark = HsColors.sand;

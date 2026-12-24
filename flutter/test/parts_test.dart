@@ -46,7 +46,7 @@ void main() {
     });
 
     testWidgets('keeps its spot in the side column', (tester) async {
-      setView(tester, 720, height: 780, top: 36);
+      setView(tester, 1040, height: 780, top: 36);
       await tester.pumpWidget(houseApp(home: _frame()));
       expect(tester.getTopLeft(find.text('Journal')), const Offset(22, 59));
       expect(find.text('Journal'), findsOneWidget);
@@ -285,7 +285,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'half a sentence');
       expect(find.byType(HouseWordsSide), findsNothing);
 
-      tester.view.physicalSize = const Size(720, 780);
+      tester.view.physicalSize = const Size(1040, 780);
       await tester.pumpAndSettle();
       expect(find.byType(HouseWordsBar), findsNothing);
       expect(tester.getSize(_mark), const Size(2, 28));
@@ -298,10 +298,52 @@ void main() {
       expect(find.text('half a sentence'), findsOneWidget);
     });
 
+    for (final window in const [Size(790, 884), Size(884, 790)]) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('stay along the bottom when a phone unfolds: $window at '
+            '${scale}x text', (tester) async {
+          setView(tester, 411, height: 960);
+          final frame = houseApp(
+            scale: scale,
+            home: _frame(
+              action: HouseMainButton(label: 'Show answer', onPressed: () {}),
+            ),
+          );
+          await tester.pumpWidget(frame);
+          await tester.enterText(find.byType(TextField), 'half a sentence');
+          final name = tester.getTopLeft(find.byType(HouseName));
+
+          tester.view.physicalSize = window;
+          await tester.pumpAndSettle();
+          expect(find.byType(HouseWordsSide), findsNothing);
+          expect(tester.getTopLeft(find.byType(HouseName)), name);
+          expect(find.text('half a sentence'), findsOneWidget);
+          // The words stand under the button, no wider than it is.
+          final button = tester.getRect(find.byType(HouseMainButton));
+          expect(button.width, HsMainButton.maxWidth);
+          expect(button.center.dx, window.width / 2);
+          for (final place in _places) {
+            final word = tester.getRect(find.text(place));
+            expect(word.left, greaterThanOrEqualTo(button.left));
+            expect(word.right, lessThanOrEqualTo(button.right));
+            expect(word.top, greaterThan(button.bottom));
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('stand at the left on a phone lying down', (tester) async {
+      setView(tester, 960, height: 411);
+      await tester.pumpWidget(houseApp(home: _frame()));
+      expect(find.byType(HouseWordsSide), findsOneWidget);
+      expect(find.byType(HouseWordsBar), findsNothing);
+    });
+
     testWidgets('leave the underline of a missing text style behind', (
       tester,
     ) async {
-      setView(tester, 720);
+      setView(tester, 1040);
       await tester.pumpWidget(houseApp(home: _frame()));
       for (final word in ['Journal', ..._places]) {
         final style = tester
@@ -571,7 +613,7 @@ void main() {
     testWidgets('the main action stands under the page it acts on', (
       tester,
     ) async {
-      setView(tester, 840, height: 780, bottom: 24);
+      setView(tester, 1040, height: 780, bottom: 24);
       for (final first in [false, true]) {
         await tester.pumpWidget(
           houseApp(
@@ -601,9 +643,10 @@ void main() {
       tester,
     ) async {
       for (final (width, scale, fits) in const [
-        (679.0, 1.0, false),
-        (720.0, 1.0, true),
-        (720.0, 1.5, false),
+        (884.0, 1.0, false),
+        (999.0, 1.0, false),
+        (1000.0, 1.0, true),
+        (1000.0, 2.0, false),
         (1200.0, 2.0, true),
       ]) {
         setView(tester, width);
@@ -621,6 +664,41 @@ void main() {
         );
         expect(fit, fits, reason: '$width at $scale');
       }
+    });
+  });
+
+  group('the room of an unfolded phone', () {
+    test('goes to one measure in the middle and larger reading text', () {
+      expect(HouseRoom.margin(411), HsLayout.pageMargin);
+      expect(HouseRoom.margin(790), (790 - HsLayout.measure) / 2);
+      for (final (window, roomy) in const [
+        (Size(411, 960), false),
+        (Size(790, 884), true),
+        (Size(884, 790), true),
+        (Size(960, 411), false),
+        (Size(1440, 900), false),
+      ]) {
+        expect(HouseRoom.roomy(window), roomy, reason: '$window');
+      }
+    });
+
+    testWidgets('makes reading text larger and nothing else', (tester) async {
+      late TextStyle style;
+      final page = houseApp(
+        home: Builder(
+          builder: (context) {
+            style = HouseRoom.reading(context, HsType.reading);
+            return const SizedBox();
+          },
+        ),
+      );
+      setView(tester, 411, height: 960);
+      await tester.pumpWidget(page);
+      expect(style, HsType.reading);
+      tester.view.physicalSize = const Size(790, 884);
+      await tester.pumpAndSettle();
+      expect(style.fontSize, HsType.reading.fontSize! * HsLayout.readingGrowth);
+      expect(style.height, HsType.reading.height);
     });
   });
 
@@ -801,8 +879,10 @@ Widget _frame({
   HouseName name = const HouseName('Journal'),
   int current = 0,
   ValueChanged<int>? onPlace,
+  Widget? action,
 }) => HouseFrame(
   name: name,
+  action: action,
   places: _places,
   current: current,
   onPlace: onPlace ?? (_) {},

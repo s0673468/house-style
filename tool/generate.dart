@@ -15,9 +15,9 @@ void main(List<String> args) {
     return;
   }
   final root = File.fromUri(Platform.script).parent.parent.uri;
-  final tokens =
-      jsonDecode(File.fromUri(root.resolve('tokens.json')).readAsStringSync())
-          as Tokens;
+  final tokens = jsonDecode(
+    File.fromUri(root.resolve('tokens.json')).readAsStringSync(),
+  ) as Tokens;
   final launchDots = _launchDots(
     root,
     tokens['launcherIcon']['capHeightDp'] as num,
@@ -307,6 +307,7 @@ String _css(Tokens tokens) {
     'typeface-weights',
     'reading-typeface-weights',
     'split-main-flex',
+    'layout-reading-growth',
     'opening-letter-scale',
     'opening-launch-scale',
     'header-max-icon-actions',
@@ -451,7 +452,7 @@ internal object House {
     '\n    val ease = CubicBezierEasing(${curve.map((n) => '${n}f').join(', ')})',
   );
   // Numbers that are not lengths.
-  const plain = {'mainFlex', 'letterScale', 'launchScale'};
+  const plain = {'mainFlex', 'letterScale', 'launchScale', 'readingGrowth'};
   for (final key in const [
     'layout',
     'space',

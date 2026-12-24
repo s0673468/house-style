@@ -37,7 +37,9 @@ HouseFrame(
   onPlace: (index) => setState(() => place = index),
   action: HouseMainButton(label: 'Write today', onPressed: write),
   body: ListView(
-    padding: const EdgeInsets.symmetric(horizontal: HsLayout.pageMargin),
+    padding: EdgeInsets.symmetric(
+      horizontal: HouseRoom.margin(MediaQuery.sizeOf(context).width),
+    ),
     children: [
       HouseTopRow(trailing: HouseMoreButton(onPressed: more)),
       // The page.
@@ -47,7 +49,7 @@ HouseFrame(
 ```
 
 `HouseFrame` puts the name, the words and the main action in their fixed
-places, on a phone and on a wide window. The body runs to the top edge, so give
+places, on a phone, folded or unfolded, and on a laptop. The body runs to the top edge, so give
 it no top `SafeArea`, and starts with a `HouseTopRow`.
 
 ## The parts
@@ -58,7 +60,8 @@ it no top `SafeArea`, and starts with a `HouseTopRow`.
 | A pushed page's first row | `HousePushedHeader` |
 | Words along the bottom, or at the left | `HouseFrame`, `HouseWordsBar`, `HouseWordsSide` |
 | The main button and its place | `HouseMainButton`, `HouseUnderAction`, `HouseFoot` |
-| Two pages side by side | `HouseTwoPages` |
+| The room of an unfolded phone: margin and larger reading text | `HouseRoom` |
+| Two pages side by side, on a laptop | `HouseTwoPages` |
 | The main button in parts | `HouseSplitStrip`, `HouseSplitPart` |
 | Chosen and unchosen words | `HouseChoiceChip`, `HouseSegmented`, `HouseChoiceTile`, `HouseChoiceTileGrid`, `HouseCountTile` |
 | Open sections and hairlines | `HouseSection`, `HouseRuledRow`, `HouseDisclosureRow`, `HouseSectionLabel` |

@@ -20,6 +20,7 @@ export 'src/name.dart'
 export 'src/navigation.dart';
 export 'src/opening.dart';
 export 'src/reading.dart';
+export 'src/room.dart';
 export 'src/sea_line.dart';
 export 'src/selection.dart';
 export 'src/sheet.dart';

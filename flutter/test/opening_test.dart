@@ -85,7 +85,12 @@ void main() {
     expect(_drawing, findsNothing);
   });
 
-  for (final (width, scale) in [(390.0, 1.0), (360.0, 2.0), (720.0, 1.0)]) {
+  for (final (width, scale) in [
+    (390.0, 1.0),
+    (360.0, 2.0),
+    (790.0, 1.0),
+    (1040.0, 1.0),
+  ]) {
     testWidgets('lands exactly on the name, $width wide at ${scale}x text', (
       tester,
     ) async {

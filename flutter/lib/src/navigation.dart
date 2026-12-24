@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'keyboard_focus_outline.dart';
+import 'room.dart';
 import 'tokens.g.dart';
 import 'words.dart';
 
@@ -43,7 +44,7 @@ class HouseScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final useRail = constraints.maxWidth >= HsLayout.sideFrom;
+        final useRail = HouseRoom.wordsBeside(constraints.biggest);
         final margin = constraints.maxWidth >= HsLayout.wideFrom
             ? HsLayout.pageMarginWide
             : HsLayout.pageMargin;

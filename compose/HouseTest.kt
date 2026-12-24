@@ -180,7 +180,7 @@ class HouseTest {
         assertTrue("the sentence opens under the name", sentence.left < 60.dp && sentence.top > name.bottom && sentence.top < name.bottom + 50.dp)
     }
 
-    @Test @Config(qualifiers = "w840dp-h780dp-xhdpi") fun theActionStandsUnderThePageItActsOn() {
+    @Test @Config(qualifiers = "w1040dp-h780dp-xhdpi") fun theActionStandsUnderThePageItActsOn() {
         var fits = false
         show { fits = houseTwoPagesFit(); HouseTwoPages({ Text("Question", Modifier.fillMaxWidth()) }, { Text("Answer", Modifier.fillMaxWidth()) }) { HouseMainButton("Show answer") {} } }
         assertTrue(fits)
@@ -190,14 +190,37 @@ class HouseTest {
         near(100.dp, screen().bottom - button.bottom, "button from the bottom")
     }
 
-    @Test fun unfoldingKeepsThePageAndMovesTheWords() {
+    @Test @Config(qualifiers = "w790dp-h884dp-xhdpi") fun unfoldedItIsOnePageWithTheWordsAlongTheBottom() = unfolded()
+    @Test @Config(qualifiers = "w884dp-h790dp-xhdpi") fun turnedItIsOnePageWithTheWordsAlongTheBottom() = unfolded()
+    private fun unfolded() {
+        var fits = true
+        show { fits = houseTwoPagesFit(); HouseFrame({ HouseName("Recall", "all well") }, places, 0, {}, action = { HouseMainButton("Show answer") {} }) {
+            Column { HouseTopRow(Modifier.padding(horizontal = House.Layout.pageMargin)); Text("Question", Modifier.houseMeasure(), style = houseReading(House.readingTitle)) }
+        } }
+        assertFalse("one page", fits)
+        near(22.dp, text("Recall").left, "name from the left")
+        val button = rule.onNodeWithText("Show answer").getUnclippedBoundsInRoot()
+        near(House.MainButton.maxWidth, button.width, "button width")
+        near(100.dp, screen().bottom - button.bottom, "button from the bottom")
+        val first = rule.onNodeWithText("Today").getUnclippedBoundsInRoot(); val last = rule.onNodeWithText("Trends").getUnclippedBoundsInRoot()
+        assertEquals("words in one row", first.top, last.top)
+        near(button.left, first.left, "words under the button"); near(button.right, last.right, "words under the button")
+        near((screen().right - House.Layout.measure) / 2, text("Question").left, "one measure in the middle")
+    }
+
+    @Test @Config(qualifiers = "w960dp-h411dp-xhdpi") fun lyingDownThePhoneHasTheWordsAtTheSide() {
+        show { Page(action = null) }
+        assertEquals("words one under the other", rule.onNodeWithText("Today").getUnclippedBoundsInRoot().left, rule.onNodeWithText("Sleep").getUnclippedBoundsInRoot().left)
+    }
+
+    @Test @Config(qualifiers = "w1100dp-h800dp-xhdpi") fun aWiderWindowKeepsThePageAndMovesTheWords() {
         var width by mutableStateOf(390.dp)
         show { Box(Modifier.requiredWidth(width)) { HouseFrame({ HouseName("Recall", "all well") }, places, 0, {}) {
             var count by rememberSaveable { mutableIntStateOf(0) }
             Column { HouseTopRow(); HouseUnderAction("Seen $count") { count++ } }
         } } }
         rule.onNodeWithText("Seen 0").performClick()
-        width = 700.dp
+        width = 1040.dp
         rule.onNodeWithText("Seen 1").assertExists()
         val today = rule.onNodeWithText("Today").getUnclippedBoundsInRoot()
         assertEquals("words one under the other", today.left, rule.onNodeWithText("Sleep").getUnclippedBoundsInRoot().left)

@@ -52,7 +52,7 @@ void main() {
   }
 
   testWidgets('a first page on an unfolded phone', (tester) async {
-    setView(tester, 720, height: 780, top: 36, bottom: 24);
+    setView(tester, 790, height: 884, top: 36, bottom: 24);
     final boundary = GlobalKey();
     await tester.pumpWidget(
       RepaintBoundary(
@@ -65,8 +65,10 @@ void main() {
     await savePicture(tester, boundary, 'flutter-study-unfolded');
   });
 
-  testWidgets('two pages, and a menu under its button', (tester) async {
-    setView(tester, 840, height: 780, top: 36, bottom: 24);
+  testWidgets('two pages on a laptop, and a menu under its button', (
+    tester,
+  ) async {
+    setView(tester, 1040, height: 780, top: 36, bottom: 24);
     final boundary = GlobalKey();
     await tester.pumpWidget(
       RepaintBoundary(

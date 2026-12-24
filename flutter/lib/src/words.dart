@@ -34,57 +34,66 @@ class HouseWordsBar extends StatelessWidget {
         HsBar.lineInset,
         math.max(HsBar.gestureArea, MediaQuery.viewPaddingOf(context).bottom),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = _columns(context, constraints.maxWidth);
-          final rows = (places.length / columns).ceil();
-          final cell = constraints.maxWidth / columns;
-          final height = math.max(
-            HsBar.wordHeight,
-            houseLineHeight(context, HsBar.wordStyle) + 2 * HsSpace.grid,
-          );
-          return SizedBox(
-            height: height * rows,
-            child: Stack(
-              children: [
-                for (var row = 0; row < rows; row++)
-                  Positioned(
-                    top: row * height,
-                    left: 0,
-                    right: 0,
-                    height: HsStroke.rule,
-                    child: const ColoredBox(color: HsBar.line),
-                  ),
-                for (final (index, place) in places.indexed)
-                  PositionedDirectional(
-                    start: index % columns * cell,
-                    top: index ~/ columns * height,
-                    width: cell,
-                    height: height,
-                    child: _Word(
-                      place,
-                      current: index == current,
-                      onTap: () => onPlace(index),
+      // As wide as the main button at most, so every word stays near the hand.
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: HsBar.maxWidth),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = _columns(context, constraints.maxWidth);
+              final rows = (places.length / columns).ceil();
+              final cell = constraints.maxWidth / columns;
+              final height = math.max(
+                HsBar.wordHeight,
+                houseLineHeight(context, HsBar.wordStyle) + 2 * HsSpace.grid,
+              );
+              return SizedBox(
+                height: height * rows,
+                child: Stack(
+                  children: [
+                    for (var row = 0; row < rows; row++)
+                      Positioned(
+                        top: row * height,
+                        left: 0,
+                        right: 0,
+                        height: HsStroke.rule,
+                        child: const ColoredBox(color: HsBar.line),
+                      ),
+                    for (final (index, place) in places.indexed)
+                      PositionedDirectional(
+                        start: index % columns * cell,
+                        top: index ~/ columns * height,
+                        width: cell,
+                        height: height,
+                        child: _Word(
+                          place,
+                          current: index == current,
+                          onTap: () => onPlace(index),
+                        ),
+                      ),
+                    AnimatedPositionedDirectional(
+                      key: const ValueKey('mark'),
+                      duration: HouseMotion.duration(context, HsMotion.base),
+                      curve: HouseMotion.standard,
+                      start:
+                          (current % columns + .5) * cell -
+                          HsBar.markLength / 2,
+                      top: current ~/ columns * height,
+                      width: HsBar.markLength,
+                      height: HsBar.markThickness,
+                      child: const _Mark(
+                        BorderRadius.vertical(
+                          bottom: Radius.circular(HsBar.markThickness),
+                        ),
+                      ),
                     ),
-                  ),
-                AnimatedPositionedDirectional(
-                  key: const ValueKey('mark'),
-                  duration: HouseMotion.duration(context, HsMotion.base),
-                  curve: HouseMotion.standard,
-                  start: (current % columns + .5) * cell - HsBar.markLength / 2,
-                  top: current ~/ columns * height,
-                  width: HsBar.markLength,
-                  height: HsBar.markThickness,
-                  child: const _Mark(
-                    BorderRadius.vertical(
-                      bottom: Radius.circular(HsBar.markThickness),
-                    ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
     ),
   );
@@ -99,7 +108,7 @@ class HouseWordsBar extends StatelessWidget {
   }
 }
 
-/// The same words down the left side, for an unfolded phone or a laptop. The
+/// The same words down the left side, for a laptop or a phone lying down. The
 /// line stands between them and the page.
 class HouseWordsSide extends StatelessWidget {
   const HouseWordsSide({

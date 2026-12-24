@@ -37,7 +37,7 @@ Future<T?> showHouseSheet<T>(
 
   final button = under?.findRenderObject();
   if (button is RenderBox &&
-      MediaQuery.sizeOf(context).width >= HsLayout.sideFrom) {
+      MediaQuery.sizeOf(context).width >= HsLayout.roomFrom) {
     final navigator = Navigator.of(context, rootNavigator: true);
     final spot =
         button.localToGlobal(

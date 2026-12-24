@@ -246,7 +246,8 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  margin: 0 var(--bar-line-inset);
+  /* As wide as the main button at most, so every word stays near the hand. */
+  margin: 0 max(var(--bar-line-inset), (100% - var(--bar-max-width)) / 2);
   padding-bottom: max(var(--bar-gesture-area), env(safe-area-inset-bottom));
 }
 .h-words > * {
@@ -547,9 +548,36 @@
   outline-offset: calc(-1 * var(--field-focus-outline-width));
 }
 
-/* On an unfolded phone or a laptop the words and the name stand at the left.
-   A media query cannot read a variable: 600px is --layout-side-from. */
-@media (min-width: 600px) {
+/* An unfolded phone is the folded one with more room: larger reading text in one
+   comfortable measure. A media query cannot read a variable: 600px is
+   --layout-room-from, 500px --layout-low-under, 1000px --layout-side-from. */
+@media (min-width: 600px) and (max-width: 999.98px) and (min-height: 500px) {
+  .h-page {
+    padding-inline: max(var(--layout-page-margin), (100% - var(--layout-measure)) / 2);
+  }
+  /* A picture or a chart straight on the page, as wide as the page allows. */
+  .h-page > .h-wide {
+    width: calc(100vw - 2 * var(--layout-page-margin));
+    max-width: none;
+    margin-inline: calc((100% - 100vw) / 2 + var(--layout-page-margin));
+  }
+  .h-reading {
+    font-size: calc(var(--type-reading-size) * var(--layout-reading-growth));
+    line-height: calc(var(--type-reading-line-height) * var(--layout-reading-growth));
+  }
+  .h-reading-title {
+    font-size: calc(var(--type-reading-title-size) * var(--layout-reading-growth));
+    line-height: calc(var(--type-reading-title-line-height) * var(--layout-reading-growth));
+  }
+  .h-reading-strong {
+    font-size: calc(var(--type-reading-strong-size) * var(--layout-reading-growth));
+    line-height: calc(var(--type-reading-strong-line-height) * var(--layout-reading-growth));
+  }
+}
+
+/* On a laptop, and on a phone lying down, the words and the name stand at the
+   left. */
+@media (min-width: 1000px), (min-width: 600px) and (max-height: 499.98px) {
   .h-frame:has(.h-words) {
     grid-template:
       "name more" auto
@@ -644,10 +672,10 @@
   }
 }
 
-/* Two pages: 680px is --layout-two-pages-from, 35em keeps them for text that
-   still fits. The main action stands under the page it acts on: .h-second on
+/* Two pages: 1000px is --layout-two-pages-from, 35em keeps them for text that
+   still fits. A phone shows them one after the other, unfolded too. The main action stands under the page it acts on: .h-second on
    .h-foot, or .h-first. The other page keeps its full length. */
-@media (min-width: 680px) and (min-width: 35em) {
+@media (min-width: 1000px) and (min-width: 35em) {
   .h-pages {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

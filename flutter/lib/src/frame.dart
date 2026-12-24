@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'action.dart';
 import 'keyboard_focus_outline.dart';
 import 'name.dart';
+import 'room.dart';
 import 'tokens.g.dart';
 import 'words.dart';
 
@@ -22,13 +23,13 @@ const houseSystemBars = SystemUiOverlayStyle(
 /// The shared frame around an app's first pages: the name, the words, and the
 /// main action in their fixed places.
 ///
-/// Below 600 dp the words run along the bottom and each page starts with a
-/// [HouseTopRow], which shows the name. From 600 dp the words and the name
-/// stand at the left. The page keeps its state when the window changes width,
-/// as when a phone unfolds.
+/// On a phone, folded or unfolded, the words run along the bottom and each page
+/// starts with a [HouseTopRow], which shows the name. On a laptop window, from
+/// 1000 dp, and on a phone lying down the words and the name stand at the left.
+/// The page keeps its state when the window changes.
 ///
 /// The [body] is edge to edge at the top, so leave out a top [SafeArea], and
-/// gets no side margin: scrolling content brings its own.
+/// gets no side margin: scrolling content brings its own, [HouseRoom.margin].
 class HouseFrame extends StatelessWidget {
   const HouseFrame({
     super.key,
@@ -52,7 +53,7 @@ class HouseFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final beside = constraints.maxWidth >= HsLayout.sideFrom;
+      final beside = HouseRoom.wordsBeside(constraints.biggest);
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: houseSystemBars,
         child: KeyboardFocusOutline(

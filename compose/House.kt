@@ -66,6 +66,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -220,10 +221,14 @@ internal object House {
     object Layout {
         val pageMargin = 22.dp
         val pageMarginWide = 32.dp
-        val wideFrom = 840.dp
-        val sideFrom = 600.dp
+        val wideFrom = 1000.dp
+        val sideFrom = 1000.dp
         val nameRowTop = 48.dp
-        val twoPagesFrom = 680.dp
+        val twoPagesFrom = 1000.dp
+        val roomFrom = 600.dp
+        val lowUnder = 500.dp
+        val measure = 640.dp
+        val readingGrowth = 1.2f
         val menuWidth = 352.dp
         val rowMinHeight = 48.dp
         val touchTarget = 48.dp
@@ -269,6 +274,7 @@ internal object House {
         val wordHeight = 56.dp
         val gestureArea = 28.dp
         val lineInset = 22.dp
+        val maxWidth = 560.dp
         val markLength = 28.dp
         val markThickness = 2.dp
     }
@@ -491,7 +497,7 @@ internal fun HouseWordsBar(places: List<String>, current: Int, modifier: Modifie
     val measurer = rememberTextMeasurer()
     val below = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(modifier.fillMaxWidth().background(House.ground).padding(horizontal = House.Bar.lineInset)
-        .padding(bottom = maxOf(House.Bar.gestureArea, below))) {
+        .padding(bottom = maxOf(House.Bar.gestureArea, below)).wrapContentWidth().widthIn(max = House.Bar.maxWidth)) {
         val widest = with(LocalDensity.current) { places.maxOf { measurer.width(it, House.word) }.toDp() } + House.Space.relatedLines
         val columns = (1..places.size).map { (places.size + it - 1) / it }.firstOrNull { widest <= maxWidth / it } ?: 1
         val cell = maxWidth / columns
@@ -546,10 +552,11 @@ private fun Word(word: String, here: Boolean, modifier: Modifier, align: Alignme
 }
 
 /**
- * The frame around the first pages: the name, the words and the main action, each in its fixed place. From 600 dp the
- * name and the words stand at the left. The page keeps its state when a phone unfolds.
+ * The frame around the first pages: the name, the words and the main action, each in its fixed place. On a laptop
+ * window, from 1000 dp, and on a phone lying down the name and the words stand at the left; an unfolded phone keeps them
+ * where they were. The page keeps its state when a phone unfolds.
  *
- * [page] runs to the top edge and brings its own side margin. It starts with a [HouseTopRow]. [action] is a
+ * [page] runs to the top edge and brings its own side margin, such as [houseMeasure]. It starts with a [HouseTopRow]. [action] is a
  * [HouseMainButton] or a [HouseSplitStrip].
  */
 @Composable
@@ -558,7 +565,7 @@ internal fun HouseFrame(name: @Composable () -> Unit, places: List<String>, curr
     val latest by rememberUpdatedState(page)
     val kept = remember { movableContentOf { latest() } }
     BoxWithConstraints(modifier.fillMaxSize().background(House.ground).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-        if (maxWidth >= House.Layout.sideFrom) Row(Modifier.fillMaxSize()) {
+        if (wordsBeside(maxWidth, maxHeight)) Row(Modifier.fillMaxSize()) {
             HouseWordsSide(places, current, name, onPlace = onPlace)
             Column(Modifier.weight(1f)) {
                 Box(Modifier.weight(1f).fillMaxWidth()) { CompositionLocalProvider(LocalFrameName provides null) { kept() } }
@@ -570,6 +577,26 @@ internal fun HouseFrame(name: @Composable () -> Unit, places: List<String>, curr
         }
     }
 }
+
+/** Whether the words stand at the side: on a laptop, and on a phone lying down, because height is what it lacks. */
+private fun wordsBeside(width: Dp, height: Dp) =
+    width >= House.Layout.sideFrom || width >= House.Layout.roomFrom && height < House.Layout.lowUnder
+
+/** Whether this is one page with room to spare, as on an unfolded phone. */
+@Composable
+internal fun houseRoomy(): Boolean {
+    val width = houseWindowWidth()
+    return width >= House.Layout.roomFrom && !wordsBeside(width, with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() })
+}
+
+/** A reading style, larger where the page has room for it. */
+@Composable
+internal fun houseReading(style: TextStyle): TextStyle =
+    if (houseRoomy()) style.copy(fontSize = style.fontSize * House.Layout.readingGrowth, lineHeight = style.lineHeight * House.Layout.readingGrowth) else style
+
+/** The page margin, and one comfortable measure in the middle where there is more room. */
+internal fun Modifier.houseMeasure() = fillMaxWidth().wrapContentWidth()
+    .widthIn(max = House.Layout.measure + House.Layout.pageMargin * 2).fillMaxWidth().padding(horizontal = House.Layout.pageMargin)
 
 private val LocalFrameName = compositionLocalOf<(@Composable () -> Unit)?> { null }
 
@@ -665,7 +692,7 @@ internal fun houseTwoPagesFit(): Boolean {
 }
 
 /**
- * Two pages side by side with a line between them, as on an unfolded phone. The main [action] stands under the page it
+ * Two pages side by side with a line between them, in a laptop window. The main [action] stands under the page it
  * acts on, at the family's height, and the other page keeps its full length. Put this below the [HouseTopRow] in a
  * [HouseFrame], and leave the frame's own action out.
  */
@@ -759,7 +786,7 @@ private val LocalLifted = compositionLocalOf { false }
  */
 @Composable
 internal fun HouseSheet(onDismiss: () -> Unit, underButton: Boolean = false, content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
-    if (underButton && houseWindowWidth() >= House.Layout.sideFrom) return SheetUnderButton(onDismiss, content)
+    if (underButton && houseWindowWidth() >= House.Layout.roomFrom) return SheetUnderButton(onDismiss, content)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = House.MainButton.maxWidth, shape = RoundedCornerShape(topStart = House.Radius.sheet, topEnd = House.Radius.sheet),
         containerColor = House.lift, contentColor = House.text, tonalElevation = 0.dp, scrimColor = House.scrim, dragHandle = null) {

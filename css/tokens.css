@@ -123,10 +123,14 @@
   --space-object-padding: 20px;
   --layout-page-margin: 22px;
   --layout-page-margin-wide: 32px;
-  --layout-wide-from: 840px;
-  --layout-side-from: 600px;
+  --layout-wide-from: 1000px;
+  --layout-side-from: 1000px;
   --layout-name-row-top: 48px;
-  --layout-two-pages-from: 680px;
+  --layout-two-pages-from: 1000px;
+  --layout-room-from: 600px;
+  --layout-low-under: 500px;
+  --layout-measure: 640px;
+  --layout-reading-growth: 1.2;
   --layout-menu-width: 352px;
   --layout-row-min-height: 48px;
   --layout-touch-target: 48px;
@@ -157,6 +161,7 @@
   --bar-background: var(--color-ground);
   --bar-line: var(--color-line);
   --bar-line-inset: 22px;
+  --bar-max-width: 560px;
   --bar-mark-length: 28px;
   --bar-mark-thickness: 2px;
   --bar-mark: var(--color-sand);

@@ -441,7 +441,7 @@ void main() {
   testWidgets('rail keeps labels on one line at 2x text with minimal growth', (
     tester,
   ) async {
-    setView(tester, 600);
+    setView(tester, 1000);
     await tester.pumpWidget(
       houseApp(
         scale: 2,
@@ -473,7 +473,7 @@ void main() {
   testWidgets('rail, Settings, and page margins switch at the token widths', (
     tester,
   ) async {
-    setView(tester, 599);
+    setView(tester, 999);
     var selected = 0;
     var settings = 0;
     await tester.pumpWidget(
@@ -495,7 +495,7 @@ void main() {
       ),
     );
     expect(find.byType(HouseBottomBar), findsOneWidget);
-    for (final width in [600.0, 839.0, 840.0]) {
+    for (final width in [1000.0, 1440.0]) {
       tester.view.physicalSize = Size(width, 800);
       await tester.pump();
       expect(find.byType(HouseBottomBar), findsNothing);

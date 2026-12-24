@@ -41,8 +41,8 @@ action. It moves up only for system buttons or very large text. Where there are
 no words along the bottom, one quiet text action may sit under it. The page ends
 above the button, or fades into the ground there. Nothing slides under it.
 
-With two pages side by side it stands under the page it acts on, never in the
-middle. The other page keeps its full length.
+With two pages side by side, on a laptop, it stands under the page it acts on,
+never in the middle. The other page keeps its full length.
 
 In parts (Again, Hard, Good, Easy) it is one lifted strip. The sand part is 1.7
 times as wide as the others and lies where the thumb already is. When the words
@@ -54,10 +54,30 @@ no longer fit, the strip takes two rows in the same order.
 current word is in the text colour, the others are quiet. The bar is 84 high,
 gesture area included. When the words no longer fit, they take two rows.
 
-From 600 wide the same words run down the left side under the name. The line
-stands between them and the page, and the sand piece moves along it. From 680
-wide, as long as the text still fits, two pages that belong together stand side by
-side with a hairline between them.
+The bar is at most 560 wide, like the main button, so every word stays near the
+hand.
+
+**An unfolded phone is the folded one with more room,** upright and turned. The
+name, the menu, the main button and the words stay where they were, and it is
+still one page: no line down the middle, no halves. What follows on the folded
+phone follows here too, so an answer comes under its question. The room is used,
+not left over:
+
+- Reading text stands in one measure, 640 wide in the middle, about 60 to 70
+  characters to a line. From 600 wide the three reading styles are 1.2 times as
+  large.
+- Pictures and charts take the full width (`.h-wide` on the web). A picture stops
+  growing at half the window's height, so its words stay in sight. Short cards
+  may stand in more columns when that shows more and each stays easy to read.
+- Unfolding or turning in the middle of something keeps the place, the scroll and
+  what was typed.
+
+Only a laptop window, from 1000 wide, has the words down the left side under the
+name. The line stands between them and the page, and the sand piece moves along
+it. There, as long as the text still fits, two pages that belong together may
+stand side by side with a hairline between them. A phone lying down, under 500
+high, has the words at the side too, because height is what it lacks. It still
+shows one page.
 
 **4. Open pages.** Things stand on the ground, separated by space and hairlines.
 Something that really is an object, such as one card, a waiter's question or a
@@ -152,8 +172,8 @@ explainers, long stories. It appears nowhere else.
 - **Grid of 4:** 4, 8, 12, 16, 20, 24, 32. 8 between related lines, 16 from a
   title to its content, 32 between sections, 8 between tiles. An object has 20
   inside.
-- **Page margin** 22, and 32 from 840 wide. Everything on a page shares that left
-  edge. Each app sets its own widest column.
+- **Page margin** 22, and 32 from 1000 wide. Everything on a page shares that left
+  edge. On a laptop each app sets its own widest column.
 - **Rows** are at least 48 high. Touch targets are at least 48 by 48, even when
   what you see is smaller.
 - **Radius** 22 for objects, sheets and the main button, 14 for words, fields and
@@ -258,7 +278,7 @@ working dot glows without breathing.
 
 One world per app, inside this frame. That is how you know which one you opened.
 
-- **Recall:** the page. Book face, an open spread on the unfolded phone.
+- **Recall:** the page. Book face, paper that turns.
 - **Track:** the sea line over the usual band.
 - **Pause:** the shore itself, from dusk to deep night. While it is waiting it fills
   the screen, with no name and no words.

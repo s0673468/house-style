@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'action.dart';
 import 'tokens.g.dart';
 
-/// Two pages side by side with a line between them, as on an unfolded phone.
+/// Two pages side by side with a line between them, in a laptop window. A phone always
+/// shows one page, unfolded too.
 ///
 /// The main [action] stands under the page it acts on, at the family's height,
 /// and the other page keeps its full length. Put this below the `HouseTopRow`
