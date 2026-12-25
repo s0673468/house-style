@@ -15,9 +15,9 @@ void main(List<String> args) {
     return;
   }
   final root = File.fromUri(Platform.script).parent.parent.uri;
-  final tokens = jsonDecode(
-    File.fromUri(root.resolve('tokens.json')).readAsStringSync(),
-  ) as Tokens;
+  final tokens =
+      jsonDecode(File.fromUri(root.resolve('tokens.json')).readAsStringSync())
+          as Tokens;
   final launchDots = _launchDots(
     root,
     tokens['launcherIcon']['capHeightDp'] as num,
