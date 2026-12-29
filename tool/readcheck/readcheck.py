@@ -356,7 +356,10 @@ LEAD_LABEL = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\*\*[^*\n]{1,60}\*\*:?\s*"
 
 
 def check_prose(text, jargon_extra, now):
-    jargon = whole_terms((*JARGON, *jargon_extra))
+    yield from _check_prose(text, whole_terms((*JARGON, *jargon_extra)), now)
+
+
+def _check_prose(text, jargon, now):
     unexplained = {}
     blocks = list(paragraphs(text))
     for index, (paragraph, is_table) in enumerate(blocks):
@@ -406,8 +409,9 @@ def check_line(text, now=None, jargon_extra=()):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
-    lines = [LINE_PREFIX.sub("", line, count=1) for line in strip_fences(text).splitlines() if line.strip()]
-    return [result for line in lines for result in check_prose(line, jargon_extra, now)]
+    jargon = whole_terms((*JARGON, *jargon_extra))
+    lines = (LINE_PREFIX.sub("", line, count=1) for line in strip_fences(text).splitlines() if line.strip())
+    return [result for line in lines for result in _check_prose(line, jargon, now)]
 
 
 # A board line's machine prefix ("- 2026-12-02T10:00Z [DONE topic=X link=https://...]") is not read as prose.
@@ -1155,9 +1159,10 @@ def image_means(rows, width, height):
     total = border = border_count = 0
     for y, row in enumerate(rows):
         values = list(row)
-        total += sum(values)
+        row_total = sum(values)
+        total += row_total
         if y < top or y >= height - top or 2 * side >= width:
-            border += sum(values)
+            border += row_total
             border_count += width
         else:
             border += sum(values[:side]) + sum(values[-side:])

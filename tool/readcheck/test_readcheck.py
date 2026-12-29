@@ -173,6 +173,11 @@ class ReplyTests(unittest.TestCase):
         self.assertEqual(rules(self.check("Use `docs/example.md`.")), ["ids-early"])
         self.assertEqual(rules(self.check("Use abcdefa, 1234567, and words.")), [])
 
+    def test_line_glossary_applies_to_every_line_and_stays_local(self):
+        text = "- A widget.\n- A widget."
+        self.assertEqual(rules(readcheck.check_line(text, NOW, iter(["widget"]))), ["jargon", "jargon"])
+        self.assertEqual(rules(readcheck.check_line(text, NOW)), [])
+
     def test_jargon_and_explanations(self):
         text = "The API and cli use the same payload. The runtime uses regex. The API is stable."
         self.assertEqual(rules(self.check(text)), ["jargon"] * 5 + ["jargon-heavy"])
