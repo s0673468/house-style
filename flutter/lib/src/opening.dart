@@ -92,6 +92,21 @@ class _HouseOpeningState extends State<HouseOpening>
   AnimationController? _controller;
   Timer? _patience;
   bool _decided = false;
+  _OpeningText? _text;
+
+  void _disposeText() {
+    _text?.dispose();
+    _text = null;
+  }
+
+  _OpeningText _openingText(TextScaler scaler, TextDirection direction) {
+    final existing = _text;
+    if (existing != null && existing.matches(widget.name, scaler, direction)) {
+      return existing;
+    }
+    existing?.dispose();
+    return _text = _OpeningText(widget.name, scaler, direction);
+  }
 
   @override
   ValueNotifier<HouseNameSpot?> get landing => _landing;
@@ -151,6 +166,7 @@ class _HouseOpeningState extends State<HouseOpening>
     _patience?.cancel();
     final controller = _controller;
     if (controller == null || !mounted) return;
+    _disposeText();
     setState(() => _controller = null);
     _landing.value = null;
     controller.dispose();
@@ -159,6 +175,7 @@ class _HouseOpeningState extends State<HouseOpening>
   @override
   void dispose() {
     _patience?.cancel();
+    _disposeText();
     _controller?.dispose();
     _controller = null;
     _landing.dispose();
@@ -201,10 +218,11 @@ class _HouseOpeningState extends State<HouseOpening>
                         progress: controller,
                         landing: _landing,
                         page: _page,
-                        name: widget.name,
+                        text: _openingText(
+                          MediaQuery.textScalerOf(context),
+                          Directionality.of(context),
+                        ),
                         letterScale: widget.letterScale,
-                        scaler: MediaQuery.textScalerOf(context),
-                        direction: Directionality.of(context),
                       ),
                     ),
                   ),
@@ -228,30 +246,66 @@ double _part(double value, double from, double to) {
 /// How high the capital letters of the name stand: .7 of their size.
 const _capHeight = 14.7;
 
+class _OpeningText {
+  _OpeningText(this.name, this.scaler, this.direction)
+    : firstChar = name.characters.first,
+      whole = _layout(name, scaler, direction),
+      letter = _layout(name.characters.first, scaler, direction),
+      unit = scaler.scale(HsType.name.fontSize!) / HsType.name.fontSize! {
+    baseline = whole.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    // Where the second letter starts in the finished name, kerning included.
+    rest = whole
+        .getOffsetForCaret(TextPosition(offset: firstChar.length), Rect.zero)
+        .dx;
+  }
+
+  final String name;
+  final TextScaler scaler;
+  final TextDirection direction;
+  final String firstChar;
+  final TextPainter whole;
+  final TextPainter letter;
+  final double unit;
+  late final double baseline;
+  late final double rest;
+
+  static TextPainter _layout(
+    String text,
+    TextScaler scaler,
+    TextDirection direction,
+  ) => TextPainter(
+    text: TextSpan(text: text, style: HsType.name),
+    textDirection: direction,
+    textScaler: scaler,
+  )..layout();
+
+  bool matches(String name, TextScaler scaler, TextDirection direction) =>
+      this.name == name && this.scaler == scaler && this.direction == direction;
+
+  void dispose() {
+    whole.dispose();
+    letter.dispose();
+  }
+}
+
 class _OpeningPainter extends CustomPainter {
   _OpeningPainter({
     required this.progress,
     required this.landing,
     required this.page,
-    required this.name,
+    required this.text,
     required this.letterScale,
-    required this.scaler,
-    required this.direction,
   }) : super(repaint: Listenable.merge([progress, landing]));
 
   final Animation<double> progress;
   final ValueNotifier<HouseNameSpot?> landing;
   final GlobalKey page;
-  final String name;
+  final _OpeningText text;
   final double letterScale;
-  final TextScaler scaler;
-  final TextDirection direction;
 
-  TextPainter _text(String text) => TextPainter(
-    text: TextSpan(text: text, style: HsType.name),
-    textDirection: direction,
-    textScaler: scaler,
-  )..layout();
+  static final _coverPaint = Paint();
+  static final _layerPaint = Paint();
+  static final _dotPaint = Paint()..color = HsDot.still;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -260,28 +314,20 @@ class _OpeningPainter extends CustomPainter {
     final cover = 1 - Curves.easeInOut.transform(((t - .31) / .47).clamp(0, 1));
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = HsColors.ground.withValues(alpha: cover),
+      _coverPaint..color = HsColors.ground.withValues(alpha: cover),
     );
 
-    final whole = _text(name);
-    final letter = _text(name.characters.first);
-    final unit = scaler.scale(HsType.name.fontSize!) / HsType.name.fontSize!;
-    final baseline = whole.computeDistanceToActualBaseline(
-      TextBaseline.alphabetic,
-    );
+    final whole = text.whole;
+    final letter = text.letter;
+    final unit = text.unit;
+    final baseline = text.baseline;
+    final rest = text.rest;
 
     final move = spot == null ? 0.0 : _part(t, 0, 1);
     final write = spot == null ? 0.0 : _part(t, .2, 1);
     // The launch screen does not follow the reader's text size.
     final first = letterScale / unit;
     final scale = first + (1 - first) * move;
-    // Where the second letter starts in the finished name, kerning included.
-    final rest = whole
-        .getOffsetForCaret(
-          TextPosition(offset: name.characters.first.length),
-          Rect.zero,
-        )
-        .dx;
     final written = letter.width + (whole.width - letter.width) * write;
     // On the icon the dot is a full stop: smaller and closer to the letter than
     // in the name.
@@ -292,7 +338,7 @@ class _OpeningPainter extends CustomPainter {
       baseline - radius,
     );
     final icon =
-        HsOpening.launchDots[name.characters.first] ?? const Offset(.457, .412);
+        HsOpening.launchDots[text.firstChar] ?? const Offset(.457, .412);
     const startRadius = HsOpening.dotSize / 2;
     final from =
         size.center(icon * (_capHeight * letterScale)) -
@@ -312,7 +358,7 @@ class _OpeningPainter extends CustomPainter {
     if (ink < 1) {
       canvas.saveLayer(
         null,
-        Paint()..color = Colors.white.withValues(alpha: ink),
+        _layerPaint..color = Colors.white.withValues(alpha: ink),
       );
     }
     letter.paint(canvas, Offset.zero);
@@ -324,18 +370,14 @@ class _OpeningPainter extends CustomPainter {
       whole.paint(canvas, Offset.zero);
       canvas.restore();
     }
-    canvas.drawCircle(dot(written), radius, Paint()..color = HsDot.still);
+    canvas.drawCircle(dot(written), radius, _dotPaint);
     if (ink < 1) canvas.restore();
     canvas.restore();
-    whole.dispose();
-    letter.dispose();
   }
 
   @override
   bool shouldRepaint(_OpeningPainter old) =>
       old.progress != progress ||
-      old.name != name ||
-      old.letterScale != letterScale ||
-      old.scaler != scaler ||
-      old.direction != direction;
+      old.text != text ||
+      old.letterScale != letterScale;
 }

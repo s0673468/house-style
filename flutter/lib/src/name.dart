@@ -262,6 +262,12 @@ class HouseDotPainter extends CustomPainter {
   final Animation<double> glow;
   final bool glowing;
 
+  static final _glowPaint = Paint();
+  static final _ringPaint = Paint();
+  static final _dotPaint = Paint();
+  static double _cachedBlurSigma = -1;
+  static MaskFilter? _cachedBlur;
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
@@ -269,25 +275,20 @@ class HouseDotPainter extends CustomPainter {
     if (glowing) {
       // Never quite out, so the state still reads between two breaths.
       final strength = .3 + .7 * glow.value;
+      final sigma = HsDot.glowBlur * unit / 2;
+      if (_cachedBlurSigma != sigma) {
+        _cachedBlurSigma = sigma;
+        _cachedBlur = MaskFilter.blur(BlurStyle.normal, sigma);
+      }
+      _glowPaint
+        ..color = color.withValues(alpha: HsDot.glowOpacity * strength)
+        ..maskFilter = _cachedBlur;
+      _ringPaint.color = color.withValues(alpha: HsDot.ringOpacity * strength);
       canvas
-        ..drawCircle(
-          center,
-          HsDot.glowRadius * unit,
-          Paint()
-            ..color = color.withValues(alpha: HsDot.glowOpacity * strength)
-            ..maskFilter = MaskFilter.blur(
-              BlurStyle.normal,
-              HsDot.glowBlur * unit / 2,
-            ),
-        )
-        ..drawCircle(
-          center,
-          HsDot.ringRadius * unit,
-          Paint()
-            ..color = color.withValues(alpha: HsDot.ringOpacity * strength),
-        );
+        ..drawCircle(center, HsDot.glowRadius * unit, _glowPaint)
+        ..drawCircle(center, HsDot.ringRadius * unit, _ringPaint);
     }
-    canvas.drawCircle(center, size.width / 2, Paint()..color = color);
+    canvas.drawCircle(center, size.width / 2, _dotPaint..color = color);
   }
 
   @override

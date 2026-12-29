@@ -133,41 +133,65 @@ class HouseSeaLinePainter extends CustomPainter {
   final double? low;
   final double? high;
 
+  static final _bandPaint = Paint()..color = HsChart.band;
+  static final _linePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = HsChart.lineWidth
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  static final _glowPaint = Paint();
+  static final _nowPaint = Paint();
+
   /// The centre of every value on a canvas of [size]; null where one is missing.
-  List<Offset?> points(Size size) {
-    final (bottom, top) = _scale();
+  List<Offset?> points(Size size) => _points(size, _scale());
+
+  List<Offset?> _points(Size size, (double, double) bounds) {
+    final (bottom, top) = bounds;
     // The glow of the last point needs its radius at the right edge.
     final width = math.max(0, size.width - HsChart.glowRadius);
     final step = values.length < 2 ? 0.0 : width / (values.length - 1);
+    final span = top - bottom;
     return [
       for (final (index, value) in values.indexed)
         value == null
             ? null
             : Offset(
                 values.length < 2 ? width.toDouble() : index * step,
-                size.height * (1 - (value - bottom) / (top - bottom)),
+                size.height * (1 - (value - bottom) / span),
               ),
     ];
   }
 
   (double, double) _scale() {
-    final all = [...values.nonNulls, ?usual?.low, ?usual?.high];
-    if (all.isEmpty) return (0, 1);
-    final least = all.reduce(math.min);
-    final most = all.reduce(math.max);
+    double? least;
+    double? most;
+    void include(double value) {
+      if (least == null || value < least!) least = value;
+      if (most == null || value > most!) most = value;
+    }
+
+    for (final value in values) {
+      if (value != null) include(value);
+    }
+    if (usual case final u?) {
+      include(u.low);
+      include(u.high);
+    }
+    if (least == null) return (0, 1);
     // Air above and below, so neither the line nor the glow is cut.
-    final air = most == least ? 1.0 : (most - least) / 4;
-    final bottom = low ?? least - air;
-    final top = high ?? most + air;
+    final air = most == least ? 1.0 : (most! - least!) / 4;
+    final bottom = low ?? least! - air;
+    final top = high ?? most! + air;
     return top > bottom ? (bottom, top) : (bottom, bottom + 1);
   }
 
   @override
   void paint(Canvas canvas, Size size) {
+    final bounds = _scale();
     if (usual case final usual?) {
-      final (bottom, top) = _scale();
-      double y(double value) =>
-          size.height * (1 - (value - bottom) / (top - bottom));
+      final (bottom, top) = bounds;
+      final span = top - bottom;
+      double y(double value) => size.height * (1 - (value - bottom) / span);
       canvas.drawRRect(
         RRect.fromLTRBR(
           0,
@@ -176,20 +200,15 @@ class HouseSeaLinePainter extends CustomPainter {
           y(usual.low).clamp(0, size.height),
           const Radius.circular(HsChart.bandRadius),
         ),
-        Paint()..color = HsChart.band,
+        _bandPaint,
       );
     }
-    final spots = points(size);
+    final spots = _points(size, bounds);
     final drawn = progress.value;
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = HsChart.lineWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..shader = ui.Gradient.linear(Offset.zero, Offset(size.width, 0), [
-        HsColors.sea.withValues(alpha: HsChart.lineStartOpacity),
-        HsColors.sea,
-      ]);
+    _linePaint.shader = ui.Gradient.linear(Offset.zero, Offset(size.width, 0), [
+      HsColors.sea.withValues(alpha: HsChart.lineStartOpacity),
+      HsColors.sea,
+    ]);
     canvas.save();
     canvas.clipRect(
       Rect.fromLTRB(
@@ -200,13 +219,16 @@ class HouseSeaLinePainter extends CustomPainter {
       ),
     );
     var run = <Offset>[];
-    for (final spot in [...spots, null]) {
+    for (final spot in spots) {
       if (spot != null) {
         run.add(spot);
       } else if (run.isNotEmpty) {
-        canvas.drawPath(_through(run), line);
-        run = [];
+        canvas.drawPath(_through(run), _linePaint);
+        run.clear();
       }
+    }
+    if (run.isNotEmpty) {
+      canvas.drawPath(_through(run), _linePaint);
     }
     canvas.restore();
 
@@ -219,7 +241,7 @@ class HouseSeaLinePainter extends CustomPainter {
       ..drawCircle(
         now,
         HsChart.glowRadius,
-        Paint()
+        _glowPaint
           ..shader = ui.Gradient.radial(now, HsChart.glowRadius, [
             HsColors.sea.withValues(alpha: HsChart.glowOpacity * light),
             HsColors.sea.withValues(alpha: 0),
@@ -228,7 +250,7 @@ class HouseSeaLinePainter extends CustomPainter {
       ..drawCircle(
         now,
         HsChart.nowRadius,
-        Paint()..color = HsChart.now.withValues(alpha: light),
+        _nowPaint..color = HsChart.now.withValues(alpha: light),
       );
   }
 
