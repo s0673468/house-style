@@ -12,7 +12,6 @@ import struct
 import subprocess
 import sys
 import zlib
-from collections import defaultdict
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
